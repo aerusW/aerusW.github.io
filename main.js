@@ -318,7 +318,8 @@ function updateNav(idx) {
 }
 
 // ── Projects ───────────────────────────────────────
-// projects.json is an explicit allowlist: {repo, title, blurb, tags, url}.
+// projects.json is an explicit allowlist: {repo, owner?, title, blurb, tags, url}.
+// owner defaults to aerusW; rows for someone else's repo get a Contributor mark.
 // Nothing appears here unless it's in that file — the old version pulled
 // whatever the unauthenticated GitHub API happened to return, which meant
 // any repo pushed to next would silently appear on the front page. The
@@ -335,8 +336,11 @@ const LANG_COLORS = {
   Java:       '#b07219', Ruby:       '#701516', 'C++':  '#f34b7d',
   C:          '#555555', Kotlin:     '#a97bff', Swift:  '#ffac45',
 };
-const PROJECTS_CACHE_KEY = 'fs-projects-cache';
+const PROJECTS_CACHE_KEY = 'fs-projects-cache-v2'; // v2: keyed by owner/repo
 const PROJECTS_CACHE_TTL = 60 * 60 * 1000; // 60 minutes
+const GH_USER = 'aerusW';
+const ownerOf = p => p.owner || GH_USER;
+const repoKey = p => `${ownerOf(p)}/${p.repo}`;
 
 function loadProjects() {
   if (ghFetched) return Promise.resolve();
@@ -361,7 +365,7 @@ function renderProjects(list) {
     row.target     = '_blank';
     row.rel        = 'noopener';
     row.tabIndex   = 0;
-    row.dataset.repo = proj.repo;
+    row.dataset.repo = repoKey(proj);
 
     const num = document.createElement('span');
     num.className = 'pr-num';
@@ -370,6 +374,12 @@ function renderProjects(list) {
     const name = document.createElement('span');
     name.className = 'pr-name';
     name.textContent = proj.title;
+    if (ownerOf(proj) !== GH_USER) {
+      const mark = document.createElement('span');
+      mark.className = 'pr-contrib';
+      mark.textContent = 'Contributor';
+      name.append(' ', mark);
+    }
 
     const desc = document.createElement('span');
     desc.className = 'pr-desc';
@@ -419,18 +429,18 @@ function writeProjectsCache(data) {
 
 function enrichProjects(list) {
   const cache   = readProjectsCache();
-  const toFetch = list.filter(p => !cache[p.repo]);
+  const toFetch = list.filter(p => !cache[repoKey(p)]);
 
-  list.forEach(p => { if (cache[p.repo]) applyEnrichment(p.repo, cache[p.repo]); });
+  list.forEach(p => { if (cache[repoKey(p)]) applyEnrichment(repoKey(p), cache[repoKey(p)]); });
   if (!toFetch.length) return Promise.resolve();
 
   return Promise.allSettled(toFetch.map(proj =>
-    fetch(`https://api.github.com/repos/aerusW/${proj.repo}`)
+    fetch(`https://api.github.com/repos/${encodeURIComponent(ownerOf(proj))}/${encodeURIComponent(proj.repo)}`)
       .then(r => { if (!r.ok) throw new Error(String(r.status)); return r.json(); })
       .then(data => {
         const enrichment = { language: data.language, pushedAt: data.pushed_at };
-        cache[proj.repo] = enrichment;
-        applyEnrichment(proj.repo, enrichment);
+        cache[repoKey(proj)] = enrichment;
+        applyEnrichment(repoKey(proj), enrichment);
       })
       .catch(() => {}) // per-repo enrichment failure is silent, same reasoning as above
   )).then(() => writeProjectsCache(cache));
