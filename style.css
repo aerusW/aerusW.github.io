@@ -669,10 +669,14 @@ body.cursor-on *::after { cursor: none !important; }
   white-space: nowrap;
   z-index: -1;
 }
+/* Positioned against #home itself (its .s-inner is static), centred at the
+   bottom, with room reserved below the hero so it never overlaps the copy. */
+#home .s-inner { position: static; padding-bottom: 8rem; }
 .scroll-indicator {
   position: absolute;
-  left: calc(var(--pad-x) - 0.75rem);
-  bottom: 2rem;
+  left: 50%;
+  transform: translateX(-50%);
+  bottom: 1.75rem;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -702,8 +706,6 @@ body.cursor-on *::after { cursor: none !important; }
   letter-spacing: 0.2em;
   text-transform: uppercase;
   color: var(--muted);
-  writing-mode: vertical-lr;
-  transform: rotate(180deg);
 }
 
 /* ================================================
@@ -1037,6 +1039,7 @@ em[data-text].is-glitching::after {
   .el-block { border-left: 0; padding: 1.75rem 0 1.25rem; border-top: 1px solid var(--rule); }
   .el-block:first-child { border-top: 0; }
   .hero-bg-number, .scroll-indicator { display: none; }
+  #home .s-inner { padding-bottom: 4rem; }
 
   /* Real nav replacement: side dots -> top progress rule, links ->
      hamburger + full-screen menu. The bottom counter is dropped; the top
