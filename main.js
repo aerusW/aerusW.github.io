@@ -76,7 +76,11 @@ function findMagnetTarget(x, y) {
 }
 
 let cursorSeen = false;
+// Touch screens: no custom cursor and no magnet. Taps send synthetic mouse
+// events, which would otherwise arm the snap-click and hijack taps.
+const TOUCH = window.matchMedia('(hover: none), (pointer: coarse)').matches;
 document.addEventListener('mousemove', e => {
+  if (TOUCH) return;
   mx = e.clientX; my = e.clientY;
   // First move: start the ring on the pointer instead of easing in from 0,0
   if (!cursorSeen) { cursorSeen = true; rx = mx; ry = my; }
@@ -86,7 +90,7 @@ document.addEventListener('mousemove', e => {
 });
 // Content moves under a still mouse when the page scrolls
 window.addEventListener('scroll', () => {
-  if (!cursorSeen) return;
+  if (!cursorSeen || TOUCH) return;
   magnetTarget = findMagnetTarget(mx, my);
   document.body.classList.toggle('is-magnet', !!magnetTarget);
 }, { passive: true });
@@ -245,7 +249,12 @@ function onSectionIntersect(entries) {
     }
   });
 }
-const sectionObserver = new IntersectionObserver(onSectionIntersect, { threshold: 0.55 });
+// Phone/tablet layout (<=900px): sections are normal-flow and can be several
+// screens tall, so "55% visible" may never happen. Track the section that
+// crosses the middle of the screen instead. Desktop keeps the original rule.
+const MOBILE_FLOW = window.matchMedia('(max-width: 900px)').matches;
+const sectionObserver = new IntersectionObserver(onSectionIntersect,
+  MOBILE_FLOW ? { rootMargin: '-50% 0px -50% 0px', threshold: 0 } : { threshold: 0.55 });
 
 function prefersReducedMotion() {
   return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -306,6 +315,9 @@ const DELAY_MAP = { d1: 0.14, d2: 0.32, d3: 0.48, d4: 0.62, d5: 0.72 };
 
 function animateIn(section) {
   if (!window.gsap) return;       // CSS .no-gsap rules already show the final state
+  // On phones only the hero animates; everything else is simply there as
+  // you scroll (style.css shows it), so content never lags behind a thumb.
+  if (MOBILE_FLOW && section.id !== 'home') return;
   if (prefersReducedMotion()) return; // CSS reduced-motion rules already show the final state
 
   const ups     = section.querySelectorAll('.up');
@@ -338,7 +350,12 @@ function animateIn(section) {
   }
 }
 
+const mbNum  = document.querySelector('#m-bar .mb-num');
+const mbName = document.querySelector('#m-bar .mb-name');
+const SECTION_NAMES = ['Home', 'About', 'Projects', 'Elsewhere', 'Contact'];
 function updateNav(idx) {
+  if (mbNum)  mbNum.textContent  = String(idx + 1).padStart(2, '0');
+  if (mbName) mbName.textContent = SECTION_NAMES[idx] || '';
   dots.forEach((d, i)     => d.classList.toggle('active', i === idx));
   navLinks.forEach((l, i) => l.classList.toggle('active', i === idx));
   counter.textContent = String(idx + 1).padStart(2, '0');
@@ -485,6 +502,8 @@ function applyEnrichment(repo, { language, pushedAt }) {
   span.className = 'pr-lang';
   span.style.setProperty('--lang-color', LANG_COLORS[language] || '#888');
   span.textContent = language;
+  // flagged when a tag already says the same thing (hidden in the touch layout)
+  if (row.querySelector('.pr-tags')?.textContent.toLowerCase().split(' · ').includes(language.toLowerCase())) span.classList.add('dup');
   slot.replaceChildren(span);
 }
 
@@ -693,7 +712,7 @@ window.addEventListener('resize', updateScrollProgress, { passive: true });
 const menuToggle = document.getElementById('menu-toggle');
 const mobileMenu = document.getElementById('mobile-menu');
 const fpMain     = document.getElementById('fp');
-const mmLinks    = [...document.querySelectorAll('.mm-link')];
+const mmLinks    = [...document.querySelectorAll('.mm-link, .mm-act')];
 let menuOpen = false;
 
 function openMobileMenu() {
@@ -717,6 +736,29 @@ function closeMobileMenu() {
   document.body.style.overflow = '';
   menuToggle.focus();
 }
+
+// The bottom bar's section label opens the same menu
+document.querySelector('#m-bar .mb-sec')?.addEventListener('click', () => menuToggle?.click());
+
+// Copy buttons (menu + contact on phones)
+function showToast(msg) {
+  let el = document.getElementById('cp-toast');
+  if (!el) {
+    el = Object.assign(document.createElement('div'), { id: 'cp-toast' });
+    el.setAttribute('role', 'status');
+    document.body.appendChild(el);
+  }
+  el.textContent = msg;
+  el.classList.add('show');
+  clearTimeout(showToast.t);
+  showToast.t = setTimeout(() => el.classList.remove('show'), 1800);
+}
+document.addEventListener('click', async e => {
+  const b = e.target.closest('[data-copy]');
+  if (!b) return;
+  try { await navigator.clipboard.writeText(b.dataset.copy); showToast('Email copied'); }
+  catch { showToast(b.dataset.copy); }
+});
 
 if (menuToggle && mobileMenu) {
   menuToggle.addEventListener('click', () => {
