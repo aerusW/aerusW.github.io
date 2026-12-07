@@ -3,16 +3,36 @@
    ================================================ */
 
 :root {
-  --bg:        #080808;
-  --text:      #f0ede8;
-  --muted:     #5a5a5a;   /* labels, numbers, decoration */
-  --text-2:    #5a5a5a;   /* readable secondary copy; Part B sets an AA value */
-  --faint:     rgba(240, 237, 232, 0.06);
-  --accent:    #c8102e;
-  --accent-lo: rgba(200, 16, 46, 0.08);
-  --font:      'Space Grotesk', sans-serif;
-  --mono:      'Space Mono', monospace;
-  --ease:      cubic-bezier(0.16, 1, 0.3, 1);
+  /* Colour — warm off-black, cream. Ratios measured against --bg. */
+  --bg:          #0c0b0a;
+  --text:        #ece6dc;   /* 15.84:1 */
+  --text-2:      #8f897f;   /* 5.67:1, readable secondary copy */
+  --muted:       #868076;   /* 5.02:1, labels, numbers, metadata */
+  --rule:        rgba(236, 230, 220, 0.12);
+  --rule-strong: rgba(236, 230, 220, 0.24);
+  --faint:       var(--rule);
+  --accent:      #c8102e;   /* rules and marks only: 3.34:1 is too low for small text */
+
+  /* Type */
+  --display: 'Roboto', system-ui, sans-serif;
+  --font:    'Space Grotesk', sans-serif;
+  --mono:    'Space Mono', monospace;
+  --step--2: 0.6875rem;                                   /* mono labels */
+  --step--1: 0.8125rem;                                   /* small copy */
+  --step-0:  clamp(1rem, 0.96rem + 0.2vw, 1.125rem);      /* body */
+  --step-1:  clamp(1.125rem, 1.04rem + 0.4vw, 1.375rem);  /* lead */
+  --step-2:  clamp(1.375rem, 1.15rem + 1vw, 2.125rem);    /* index titles */
+  --step-3:  clamp(1.5rem, 1.2rem + 1.3vw, 2.25rem);     /* sub-heads */
+  --step-4:  clamp(2.25rem, 1.5rem + 3.2vw, 4.5rem);       /* section heads */
+  --step-5:  clamp(3.25rem, 1rem + 8.5vw, 8rem);        /* hero name */
+  --step-email: clamp(1.35rem, 0.5rem + 3.6vw, 3.75rem);
+
+  /* Space */
+  --max:    1440px;
+  --pad-x:  clamp(1.25rem, 4vw, 3.5rem);
+  --gutter: clamp(1rem, 2vw, 2rem);
+
+  --ease: cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 /* ---- Reset ---- */
@@ -40,6 +60,9 @@ button { background: none; border: none; cursor: none; }
   outline: 1px solid var(--accent);
   outline-offset: 3px;
 }
+
+/* No JS at all: no wipe either */
+html:not(.has-js) .gal-media { clip-path: none; }
 
 /* ---- GSAP-failure fallback: show final state instantly ---- */
 .no-gsap .up,
@@ -164,9 +187,10 @@ body::before {
 }
 .pt-monogram {
   position: relative;
+  font-family: var(--display);
+  font-style: italic;
   font-size: clamp(4rem, 9vw, 8rem);
-  font-weight: 700;
-  letter-spacing: -0.03em;
+  font-weight: 400;
   opacity: 0;
   transform: translateY(24px);
   will-change: opacity, transform;
@@ -193,7 +217,7 @@ body::before {
 .cursor-ring {
   position: absolute;
   width: 28px; height: 28px;
-  border: 1px solid rgba(240, 237, 232, 0.35);
+  border: 1px solid rgba(236, 230, 220, 0.35);
   border-radius: 50%;
   transform: translate(-50%, -50%);
   transition:
@@ -319,7 +343,7 @@ body.is-hovering .cursor-dot { background: var(--accent); }
   right: -2rem; top: -1.25rem;
   z-index: -1;
   pointer-events: none;
-  background: radial-gradient(ellipse at bottom left, var(--bg) 0%, rgba(8, 8, 8, 0.55) 45%, transparent 75%);
+  background: radial-gradient(ellipse at bottom left, var(--bg) 0%, rgba(12, 11, 10, 0.55) 45%, transparent 75%);
 }
 #section-counter span {
   font-family: var(--mono);
@@ -417,15 +441,16 @@ body.is-hovering .cursor-dot { background: var(--accent); }
   display: flex;
   align-items: baseline;
   gap: 1rem;
-  font-size: clamp(1.8rem, 8vw, 2.6rem);
-  font-weight: 700;
-  letter-spacing: -0.02em;
+  font-family: var(--display);
+  font-size: clamp(2.25rem, 10vw, 3.25rem);
+  font-weight: 400;
+  line-height: 1.05;
   color: var(--text);
 }
 .mm-num {
   font-family: var(--mono);
   font-size: 0.75rem;
-  color: var(--accent);
+  color: var(--muted);
 }
 .mm-link .clip { overflow: hidden; }
 .mm-link .up {
@@ -443,28 +468,58 @@ body.is-hovering .cursor-dot { background: var(--accent); }
 #mobile-menu.open .mm-link .up { transform: translateY(0); }
 
 /* ================================================
-   FULLPAGE
-   ================================================ */
-#fp {
-  position: relative;
-}
+   LAYOUT — 12-column grid, hairline rules
+   ================================================
+   Print logic: a fixed column grid, content placed asymmetrically on it,
+   and 1px low-opacity cream rules doing the structural work that boxes
+   and backgrounds would do in a template. */
 .s {
   display: flex;
   align-items: center;
   min-height: 100svh;
   scroll-snap-align: start;
-}
-
-/* Containing block for the glitch scan line, scoped to just this section */
-#home { position: relative; }
-.s-inner {
-  width: 100%;
-  max-width: 1360px;
-  margin: 0 auto;
-  padding: 0 3.5rem;
-  padding-top: 5.5rem;
   position: relative;
 }
+#home { position: relative; } /* containing block for the glitch scan line */
+
+.s-inner {
+  width: 100%;
+  max-width: var(--max);
+  margin: 0 auto;
+  padding: 6.5rem var(--pad-x) 4rem;
+  position: relative;
+}
+.grid {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  column-gap: var(--gutter);
+  align-items: start;
+}
+
+/* Running head — every section opens like a magazine page: section
+   number + name in mono, a hairline across the full measure. The short
+   accent tick is the section's one use of red. */
+.run-head {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: baseline;
+  gap: 1rem;
+  padding-bottom: 0.9rem;
+  margin-bottom: clamp(1.75rem, 4vh, 3rem);
+  border-bottom: 1px solid var(--rule);
+  font-family: var(--mono);
+  font-size: var(--step--2);
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.run-head::before {
+  content: '';
+  align-self: center;
+  width: 1.5rem; height: 1px;
+  background: var(--accent);
+}
+.rh-num { color: var(--text); }
 
 /* UTILITY */
 .clip { overflow: hidden; display: block; }
@@ -472,44 +527,29 @@ body.is-hovering .cursor-dot { background: var(--accent); }
 .up { transform: translateY(115%); will-change: transform; }
 .d1 { } .d2 { } .d3 { } .d4 { } .d5 { }
 
-.two-col {
-  display: grid;
-  grid-template-columns: 180px 1fr;
-  gap: 3rem;
-  align-items: start;
+/* Headings: Roboto, set quietly. One accent word per heading in --text-2. */
+.section-heading,
+.contact-heading {
+  grid-column: 1 / 9;
+  font-family: var(--display);
+  font-weight: 500;
+  font-size: var(--step-4);
+  line-height: 1.02;
+  letter-spacing: -0.035em;
+  margin-bottom: 2.5rem;
 }
-.col-meta {
-  display: flex;
-  flex-direction: column;
-  gap: 0.4rem;
-  padding-top: 0.5rem;
-}
-.tag-label {
-  font-family: var(--mono);
-  font-size: 0.65rem;
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
-  color: var(--accent);
-}
-.tag-num {
-  font-family: var(--mono);
-  font-size: 0.65rem;
-  letter-spacing: 0.12em;
-  color: var(--muted);
-}
-.section-heading {
-  font-size: clamp(2.6rem, 5vw, 5.2rem);
-  font-weight: 700;
-  line-height: 1.03;
-  letter-spacing: -0.03em;
-  margin-bottom: 2rem;
-}
-.section-heading.tight { margin-bottom: 2.5rem; }
+/* Serif descenders and italic overhang need room inside the reveal clip */
+.section-heading .clip,
+.contact-heading .clip,
+.hero-name .clip { padding: 0 0.1em 0.12em 0; margin-bottom: -0.12em; }
+.acc { color: var(--text-2); }
 
-.body-text { margin-bottom: 2.5rem; }
-.body-text em {
-  font-size: clamp(0.95rem, 1.3vw, 1.05rem);
-  line-height: 1.75;
+.body-text em,
+.el-text,
+.work-intro em,
+.contact-sub em {
+  font-size: var(--step-0);
+  line-height: 1.7;
   color: var(--text-2);
   font-weight: 300;
 }
@@ -517,85 +557,99 @@ body.is-hovering .cursor-dot { background: var(--accent); }
 /* ================================================
    HERO
    ================================================ */
-.hero { position: relative; }
+.hero { grid-column: 1 / -1; position: relative; }
 .eyebrow {
   display: flex;
   align-items: center;
   gap: 1rem;
-  margin-bottom: 1.25rem;
+  margin-bottom: 1.5rem;
   opacity: 0;
 }
 .eyebrow-line {
-  width: 36px; height: 1px;
+  width: 2.25rem; height: 1px;
   background: var(--accent);
   display: block;
   flex-shrink: 0;
 }
 .eyebrow-text {
   font-family: var(--mono);
-  font-size: 0.7rem;
-  letter-spacing: 0.18em;
+  font-size: var(--step--2);
+  letter-spacing: 0.16em;
   text-transform: uppercase;
   color: var(--muted);
 }
 .hero-name {
-  font-size: clamp(4rem, 9.5vw, 9.5rem);
-  font-weight: 700;
+  font-family: var(--display);
+  font-size: var(--step-5);
+  font-weight: 500;
   line-height: 0.95;
-  letter-spacing: -0.04em;
-  text-transform: uppercase;
-  margin-bottom: 1.75rem;
+  letter-spacing: -0.045em;
+  margin-bottom: clamp(2rem, 5vh, 3.5rem);
 }
+/* Second line set in from the margin — asymmetric, like a masthead */
+.hero-name .clip + .clip { padding-left: calc(100% / 12 * 2); }
+.hero-foot {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  column-gap: var(--gutter);
+  align-items: end;
+  padding-top: 1.5rem;
+  border-top: 1px solid var(--rule);
+}
+.hero-sub { grid-column: 1 / 6; }
 .hero-sub em {
-  font-size: clamp(0.95rem, 1.4vw, 1.15rem);
+  font-size: var(--step-1);
+  line-height: 1.5;
   color: var(--text-2);
   font-weight: 300;
-  letter-spacing: 0.01em;
 }
-.hero-actions {
-  margin-top: 2.5rem;
-}
+.hero-actions { grid-column: 8 / -1; }
 .hero-actions em {
   display: flex;
   gap: 2rem;
   align-items: center;
+  justify-content: flex-end;
 }
 .btn-link {
   display: inline-flex;
   align-items: center;
   gap: 0.65rem;
   font-family: var(--mono);
-  font-size: 0.72rem;
-  letter-spacing: 0.12em;
+  font-size: var(--step--2);
+  letter-spacing: 0.14em;
   text-transform: uppercase;
   color: var(--text);
-  border-bottom: 1px solid rgba(240, 237, 232, 0.18);
-  padding-bottom: 0.2rem;
-  transition: border-color 0.3s, gap 0.3s;
+  border-bottom: 1px solid var(--rule-strong);
+  padding-bottom: 0.25rem;
+  transition: border-color 0.4s, gap 0.4s var(--ease);
 }
-.btn-link svg { width: 14px; height: 14px; transition: transform 0.3s; }
-.btn-link:hover { border-color: var(--accent); gap: 1.1rem; }
+.btn-link svg { width: 14px; height: 14px; transition: transform 0.4s var(--ease); }
+.btn-link:hover { border-color: var(--accent); gap: 1rem; }
 .btn-link:hover svg { transform: translateX(3px); }
-.btn-ghost { color: var(--muted); border-color: var(--faint); }
+.btn-ghost { color: var(--muted); border-color: var(--rule); }
 .btn-ghost:hover { color: var(--text); }
 
+/* Background section numbers: outlined display numerals, structural
+   rather than competing with the headings. */
 .hero-bg-number {
   position: absolute;
-  right: -1rem;
-  bottom: -12vh;
-  font-size: clamp(9rem, 22vw, 20rem);
-  font-weight: 700;
-  line-height: 1;
-  letter-spacing: -0.05em;
-  color: rgba(240, 237, 232, 0.025);
+  right: var(--pad-x);
+  bottom: 1rem;
+  font-family: var(--display);
+  font-size: clamp(9rem, 24vw, 22rem);
+  font-weight: 400;
+  line-height: 0.8;
+  color: transparent;
+  -webkit-text-stroke: 1px rgba(236, 230, 220, 0.07);
   user-select: none;
   pointer-events: none;
   white-space: nowrap;
+  z-index: -1;
 }
 .scroll-indicator {
   position: absolute;
-  left: -0.5rem;
-  bottom: -11vh;
+  left: calc(var(--pad-x) - 0.75rem);
+  bottom: 2rem;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -604,14 +658,14 @@ body.is-hovering .cursor-dot { background: var(--accent); }
 .scroll-track {
   width: 1px;
   height: 56px;
-  background: rgba(240, 237, 232, 0.1);
+  background: var(--rule);
   overflow: hidden;
 }
 .scroll-thumb {
   width: 100%;
   height: 100%;
-  background: linear-gradient(to bottom, var(--accent), transparent);
-  animation: scrollPulse 2.2s ease-in-out infinite;
+  background: linear-gradient(to bottom, var(--text-2), transparent);
+  animation: scrollPulse 2.8s ease-in-out infinite;
   transform-origin: top;
 }
 @keyframes scrollPulse {
@@ -621,7 +675,7 @@ body.is-hovering .cursor-dot { background: var(--accent); }
 }
 .scroll-indicator span {
   font-family: var(--mono);
-  font-size: 0.6rem;
+  font-size: 0.625rem;
   letter-spacing: 0.2em;
   text-transform: uppercase;
   color: var(--muted);
@@ -694,455 +748,355 @@ em[data-text].is-glitching::after {
 /* ================================================
    ABOUT
    ================================================ */
-.stat-row {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 1.5rem 3rem;
+#about .section-heading { grid-column: 1 / 8; }
+#about .body-text {
+  grid-column: 7 / 12;
+  margin-top: -0.5rem;
+  margin-bottom: 3rem;
 }
-.stat { overflow: hidden; }
-.stat em { display: flex; flex-direction: column; gap: 0.25rem; }
+.stat-row {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  border-top: 1px solid var(--rule);
+}
+.stat { overflow: hidden; padding: 1.1rem 1.25rem 0; border-left: 1px solid var(--rule); }
+.stat:first-child { border-left: 0; padding-left: 0; }
+.stat em { display: flex; flex-direction: column; gap: 0.45rem; }
 .stat-label {
   font-family: var(--mono);
-  font-size: 0.6rem;
-  letter-spacing: 0.18em;
+  font-size: var(--step--2);
+  letter-spacing: 0.16em;
   text-transform: uppercase;
   color: var(--muted);
 }
 .stat-val {
-  font-size: 0.95rem;
-  font-weight: 500;
+  font-family: var(--display);
+  font-size: var(--step-2);
+  line-height: 1.1;
 }
 .stat-val a {
-  color: var(--muted);
-  transition: color 0.25s;
+  border-bottom: 1px solid var(--rule-strong);
+  transition: border-color 0.4s;
 }
-.stat-val a:hover { color: var(--text); }
+.stat-val a:hover { border-color: var(--accent); }
 
 /* ================================================
-   WORK
+   PROJECTS — an index, not cards
    ================================================ */
-.work-head {
-  margin-bottom: 2rem;
-  display: grid;
-  grid-template-columns: 180px 1fr;
-  gap: 3rem;
-  align-items: end;
-}
+#projects .section-heading { grid-column: 1 / 8; margin-bottom: 0; }
 .work-intro {
-  grid-column: 2;
-  margin-top: 0.75rem;
-}
-.work-intro em {
-  font-size: clamp(0.9rem, 1.2vw, 1rem);
-  color: var(--text-2);
-  font-weight: 300;
+  grid-column: 9 / -1;
+  align-self: end;
+  padding-bottom: 0.4rem;
 }
 .project-list {
-  border-top: 1px solid var(--faint);
+  grid-column: 1 / -1;
+  margin-top: clamp(2rem, 5vh, 3.5rem);
+  border-top: 1px solid var(--rule);
 }
 .project-row {
-  /* Hidden until animateIn() reveals it (see .no-gsap / reduced-motion
-     overrides below for the two cases where JS never runs that tween).
-     Without this, a row rendered by JS at page load just sits at the
-     browser's default opacity — fully visible off-screen — so on a
-     normal-flow mobile layout (no snap) it's already visible as you
-     scroll toward it, then snaps invisible and re-animates in the moment
-     the section crosses the IntersectionObserver threshold. */
+  /* Hidden until animateIn() reveals it (see the .no-gsap and
+     reduced-motion overrides for the cases where that never runs). */
   opacity: 0;
   display: grid;
-  grid-template-columns: 48px 1fr auto auto auto;
-  align-items: center;
-  gap: 1.75rem;
-  padding: 1.6rem 0.5rem;
-  border-bottom: 1px solid var(--faint);
+  grid-template-columns: 3.5rem minmax(0, 4fr) minmax(0, 5fr) minmax(0, 3fr) 1.5rem;
+  column-gap: var(--gutter);
+  align-items: baseline;
+  padding: 1.4rem 0;
+  border-bottom: 1px solid var(--rule);
   position: relative;
-  overflow: hidden;
-  transition: padding-left 0.35s var(--ease);
+  transition: padding-left 0.6s var(--ease);
 }
+/* The accent rule draws in along the top edge on hover */
 .project-row::before {
   content: '';
   position: absolute;
-  inset: 0;
-  background: var(--accent-lo);
+  left: 0; right: 0; top: -1px;
+  height: 1px;
+  background: var(--accent);
   transform: scaleX(0);
   transform-origin: left;
-  transition: transform 0.4s var(--ease);
+  transition: transform 0.7s var(--ease);
 }
-.project-row:hover { padding-left: 1.25rem; }
-.project-row:hover::before { transform: scaleX(1); }
+.project-row:hover,
+.project-row:focus-visible { padding-left: 0.9rem; }
+.project-row:hover::before,
+.project-row:focus-visible::before { transform: scaleX(1); }
 .pr-num {
   font-family: var(--mono);
-  font-size: 0.65rem;
+  font-size: var(--step--2);
   letter-spacing: 0.1em;
   color: var(--muted);
-  position: relative;
 }
-.pr-info { display: flex; flex-direction: column; gap: 0.2rem; position: relative; }
 .pr-name {
-  font-size: clamp(1.1rem, 1.8vw, 1.45rem);
-  font-weight: 600;
-  letter-spacing: -0.02em;
-  transition: color 0.25s;
+  font-family: var(--display);
+  font-size: var(--step-2);
+  line-height: 1.1;
 }
-.project-row:hover .pr-name { color: var(--text); }
 .pr-desc {
-  font-size: 0.8rem;
+  font-size: var(--step--1);
+  line-height: 1.6;
   color: var(--text-2);
   font-weight: 300;
 }
-.pr-tags {
+.pr-meta {
   display: flex;
-  gap: 0.6rem;
-  flex-wrap: wrap;
-  position: relative;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.4rem;
+  text-align: right;
 }
-.pr-tags span {
+.pr-tags,
+.pr-lang {
   font-family: var(--mono);
-  font-size: 0.6rem;
+  font-size: var(--step--2);
   letter-spacing: 0.1em;
   text-transform: uppercase;
   color: var(--muted);
-  padding: 0.25rem 0.6rem;
-  border: 1px solid var(--faint);
-  transition: border-color 0.25s, color 0.25s;
 }
-.project-row:hover .pr-tags span {
-  border-color: rgba(200, 16, 46, 0.25);
-  color: var(--text);
+.pr-lang { display: inline-flex; align-items: center; gap: 0.45rem; white-space: nowrap; }
+.pr-lang::before {
+  content: '';
+  width: 6px; height: 6px;
+  border-radius: 50%;
+  background: var(--lang-color, var(--muted));
 }
 .pr-arrow {
   color: var(--muted);
-  transition: transform 0.3s var(--ease), color 0.25s;
-  position: relative;
+  align-self: center;
+  transition: transform 0.5s var(--ease), color 0.4s;
 }
 .pr-arrow svg { width: 18px; height: 18px; display: block; }
-.project-row:hover .pr-arrow { transform: translate(3px, -3px); color: var(--accent); }
-
-/* language dot */
-.pr-lang {
-  display: flex;
-  align-items: center;
-  gap: 0.45rem;
-  font-family: var(--mono);
-  font-size: 0.6rem;
-  letter-spacing: 0.08em;
-  color: var(--muted);
-  position: relative;
-  white-space: nowrap;
-}
-.pr-lang::before {
-  content: '';
-  width: 7px; height: 7px;
-  border-radius: 50%;
-  background: var(--lang-color, var(--muted));
-  flex-shrink: 0;
-}
+.project-row:hover .pr-arrow { transform: translate(3px, -3px); color: var(--text); }
 
 /* ================================================
    ELSEWHERE
    ================================================ */
 .elsewhere-grid {
+  grid-column: 1 / -1;
   display: grid;
-  grid-template-columns: 1fr 1fr 1fr;
-  gap: 3rem;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   margin-top: 0.5rem;
+  border-top: 1px solid var(--rule);
 }
-/* Same reasoning as .project-row above — hidden until animateIn() reveals it. */
-.el-block { opacity: 0; }
-.el-label {
+/* Same reasoning as .project-row — hidden until animateIn() reveals it. */
+.el-block {
+  opacity: 0;
+  padding: 1.75rem clamp(1.25rem, 2.5vw, 2.75rem) 0.5rem;
+  border-left: 1px solid var(--rule);
+}
+.el-block:first-child { border-left: 0; padding-left: 0; }
+.el-num {
+  display: block;
   font-family: var(--mono);
-  font-size: 0.65rem;
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
-  color: var(--accent);
-  margin-bottom: 1.25rem;
-  padding-bottom: 0.6rem;
-  border-bottom: 1px solid rgba(200,16,46,0.18);
-}
-.el-text {
-  font-size: clamp(0.9rem, 1.2vw, 1rem);
-  line-height: 1.75;
-  color: var(--text-2);
-  font-weight: 300;
-}
-
-/* ================================================
-   CONTACT
-   ================================================ */
-.contact-wrap { position: relative; }
-.contact-heading {
-  font-size: clamp(3.5rem, 7.5vw, 7.5rem);
-  font-weight: 700;
-  line-height: 1;
-  letter-spacing: -0.04em;
-  margin: 1.5rem 0 1.25rem;
-}
-.contact-sub {
-  margin-bottom: 2.5rem;
-}
-.contact-sub em {
-  font-size: clamp(0.9rem, 1.3vw, 1rem);
-  color: var(--text-2);
-  font-weight: 300;
-}
-.contact-email-wrap { margin-bottom: 1.5rem; }
-.contact-email {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.6rem;
-  font-size: clamp(0.85rem, 1.3vw, 1rem);
-  color: var(--muted);
-  border-bottom: 1px solid var(--faint);
-  padding-bottom: 0.2rem;
-  transition: color 0.25s, border-color 0.25s;
-}
-.contact-email svg { width: 14px; height: 14px; transition: transform 0.3s var(--ease); }
-.contact-email:hover { color: var(--text); border-color: var(--accent); }
-.contact-email:hover svg { transform: translate(3px, -3px); }
-.social-row em {
-  display: flex;
-  align-items: center;
-  gap: 1rem;
-}
-.social-link {
-  font-family: var(--mono);
-  font-size: 0.7rem;
+  font-size: var(--step--2);
   letter-spacing: 0.12em;
-  text-transform: uppercase;
   color: var(--muted);
-  transition: color 0.25s;
+  margin-bottom: 1.25rem;
 }
-.social-link:hover { color: var(--text); }
-.social-divider { color: var(--muted); opacity: 0.3; font-size: 0.8rem; }
-
-.site-footer {
-  position: absolute;
-  bottom: -8vh;
-  left: 0; right: 0;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
+.el-title {
+  font-family: var(--display);
+  font-weight: 400;
+  font-size: var(--step-3);
+  line-height: 1;
+  margin-bottom: 1.25rem;
 }
-.site-footer span {
-  font-family: var(--mono);
-  font-size: 0.6rem;
-  letter-spacing: 0.1em;
-  color: var(--muted);
-  opacity: 0.45;
-}
+.el-text { max-width: 34ch; }
 
 /* ================================================
-   GALLERY
+   GALLERY — an editorial spread
    ================================================ */
-
-/* Gallery: override flex centering so the grid can fill the viewport.
-   Needs an explicit height (not just min-height) so .s-inner--gallery's
-   height:100% and the JS justified-layout clientHeight read stay bounded
-   to one screen instead of growing with content. */
-#gallery { align-items: stretch; height: 100svh; }
-
-.s-inner--gallery {
-  padding-top: 4.5rem;
-  padding-bottom: 1.5rem;
-  display: flex;
-  flex-direction: column;
-  height: 100%;
-  min-height: 0;
-}
-.gallery-head {
+#gallery .section-heading { margin-bottom: 1.75rem; }
+.spread {
+  --spread-h: max(26rem, calc(100svh - 19rem));
+  grid-column: 1 / -1;
   display: grid;
-  grid-template-columns: 180px 1fr;
-  gap: 3rem;
-  align-items: end;
-  margin-bottom: 0.75rem;
-  flex-shrink: 0;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  column-gap: var(--gutter);
+  row-gap: 1.25rem;
+  counter-reset: fig;
 }
-/* smaller heading so grid gets maximum height */
-.gallery-head .section-heading {
-  font-size: clamp(1.6rem, 2.5vw, 2.6rem);
-  margin-bottom: 0;
-}
-/* justified flex layout — JS sets flex-basis from natural image ratio */
-.gallery-grid {
-  display: flex;
-  flex-wrap: wrap;
-  align-content: stretch;
-  gap: 4px;
-  flex: 1;
-  min-height: 0;
-  overflow: hidden;
-}
-
-.gal-item {
-  margin: 0;
-  /* initial equal basis before JS kicks in */
-  flex: 1 1 280px;
-  min-width: 80px;
-  min-height: 0;
+.gal-item { margin: 0; counter-increment: fig; min-width: 0; }
+.gal-media {
   position: relative;
   overflow: hidden;
-  cursor: pointer;
+  background: #171513;
+  height: calc((var(--spread-h) - 1.25rem) / 2 - 2rem);
 }
-
 .gal-item img {
-  position: absolute;
-  inset: 0;
   width: 100%;
   height: 100%;
   object-fit: cover;
   display: block;
-  transition: transform 0.65s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.gal-item:nth-child(1) { grid-column: 1 / 6; grid-row: 1 / 3; }
+.gal-item:nth-child(1) .gal-media { height: calc(var(--spread-h) - 2rem); }
+.gal-item:nth-child(2) { grid-column: 6 / -1; }
+.gal-item:nth-child(3) { grid-column: 6 / 9; }
+.gal-item:nth-child(4) { grid-column: 9 / 11; }
+.gal-item:nth-child(5) { grid-column: 11 / -1; }
+
+.gal-item figcaption {
+  padding-top: 0.6rem;
+  font-family: var(--mono);
+  font-size: var(--step--2);
+  letter-spacing: 0.06em;
+  color: var(--muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.gal-item figcaption::before {
+  content: 'Fig. ' counter(fig, decimal-leading-zero) ' — ';
+  color: var(--text-2);
 }
 
-/* placeholder fills cell via absolute positioning — no height: 100% needed */
-.gal-placeholder {
-  position: absolute;
-  inset: 0;
+/* Clip-path wipe on enter. Only when JS is running (it sets data-animated
+   via the section observer), so no-JS still shows every image; the
+   reduced-motion block below turns it into an instant state. */
+.has-js .gal-media {
+  clip-path: inset(0 0 100% 0);
+  transition: clip-path 1.6s var(--ease);
+}
+.has-js #gallery[data-animated] .gal-media { clip-path: inset(0 0 0 0); }
+.has-js #gallery .gal-item:nth-child(2) .gal-media { transition-delay: 0.15s; }
+.has-js #gallery .gal-item:nth-child(3) .gal-media { transition-delay: 0.3s; }
+.has-js #gallery .gal-item:nth-child(4) .gal-media { transition-delay: 0.42s; }
+.has-js #gallery .gal-item:nth-child(5) .gal-media { transition-delay: 0.54s; }
+
+/* ================================================
+   CONTACT — the email is the call to action
+   ================================================ */
+.contact-heading { grid-column: 1 / 9; margin-bottom: 1.25rem; }
+.contact-sub { grid-column: 1 / 7; margin-bottom: clamp(2rem, 5vh, 3.5rem); }
+.contact-email-wrap { grid-column: 1 / -1; margin-bottom: 2rem; }
+.contact-email {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.25em;
+  max-width: 100%;
+  font-family: var(--display);
+  font-size: var(--step-email);
+  line-height: 1.05;
+  letter-spacing: -0.01em;
+  color: var(--text);
+  overflow-wrap: anywhere;
+  background: linear-gradient(var(--accent), var(--accent)) left bottom / 0% 1px no-repeat,
+              linear-gradient(var(--rule-strong), var(--rule-strong)) left bottom / 100% 1px no-repeat;
+  padding-bottom: 0.08em;
+  transition: background-size 0.8s var(--ease);
+}
+.contact-email span { min-width: 0; }
+.contact-email svg { width: 0.5em; height: 0.5em; flex-shrink: 0; transition: transform 0.5s var(--ease); }
+.contact-email:hover { background-size: 100% 1px, 100% 1px; }
+.contact-email:hover svg { transform: translate(3px, -3px); }
+.social-row { grid-column: 1 / -1; }
+.social-row em {
   display: flex;
   align-items: center;
-  justify-content: center;
-  background: #1a1a1a;
-  border: 1px solid rgba(240, 237, 232, 0.07);
-  transition: transform 0.65s cubic-bezier(0.16, 1, 0.3, 1);
+  flex-wrap: wrap;
+  gap: 0.5rem 1.25rem;
 }
-/* camera icon as an inline SVG background — no encoding issues */
-.gal-placeholder::before {
-  content: '';
-  width: 28px;
-  height: 28px;
-  flex-shrink: 0;
-  opacity: 0.2;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='28' fill='none' viewBox='0 0 24 24'%3E%3Cpath stroke='%23f0ede8' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round' d='M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z'%2F%3E%3Ccircle cx='12' cy='13' r='4' stroke='%23f0ede8' stroke-width='1.5'%2F%3E%3C%2Fsvg%3E");
-  background-repeat: no-repeat;
-  background-position: center;
-  background-size: contain;
-}
-.gal-item:hover .gal-placeholder,
-.gal-item:hover img { transform: scale(1.045); }
-
-/* subtle overlay — lifts fully on hover */
-.gal-item::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background: rgba(8, 8, 8, 0.25);
-  z-index: 1;
-  transition: background 0.4s;
-  pointer-events: none;
-}
-.gal-item:hover::before { background: rgba(8, 8, 8, 0); }
-
-/* Caption slides up on hover — desktop only. Below 900px there's no
-   hover, so it's replaced by a static caption under the image instead
-   (see RESPONSIVE): the hover-only version would otherwise be invisible
-   content on a phone. */
-.gal-item figcaption {
-  position: absolute;
-  bottom: 0; left: 0; right: 0;
-  z-index: 2;
-  padding: 1.25rem 1rem 0.8rem;
+.social-link {
   font-family: var(--mono);
-  font-size: 0.6rem;
-  letter-spacing: 0.12em;
+  font-size: var(--step--2);
+  letter-spacing: 0.14em;
   text-transform: uppercase;
-  color: rgba(240, 237, 232, 0.6);
-  background: linear-gradient(to top, rgba(8,8,8,0.7) 0%, transparent 100%);
-  transform: translateY(100%);
-  transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
-  pointer-events: none;
+  color: var(--muted);
+  transition: color 0.4s;
 }
-.gal-item:hover figcaption { transform: translateY(0); }
+.social-link:hover { color: var(--text); }
+.social-divider { color: var(--muted); font-size: var(--step--2); }
+
+.site-footer {
+  grid-column: 1 / -1;
+  margin-top: clamp(3rem, 9vh, 6rem);
+  padding-top: 1rem;
+  border-top: 1px solid var(--rule);
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+.site-footer > span {
+  font-family: var(--mono);
+  font-size: var(--step--2);
+  letter-spacing: 0.1em;
+  color: var(--muted);
+}
 
 /* ================================================
    RESPONSIVE
    ================================================ */
 @media (max-width: 900px) {
-  #top-nav { padding: 1.5rem 2rem; }
-  .nav-rule { left: 2rem; right: 2rem; }
-  .s-inner { padding: 0 2rem; padding-top: 5rem; }
-  .two-col { grid-template-columns: 1fr; gap: 1rem; }
-  .col-meta { flex-direction: row; align-items: center; gap: 1rem; }
-  .work-head { grid-template-columns: 1fr; gap: 0.5rem; }
-  .project-row { grid-template-columns: 40px 1fr auto; }
-  .pr-tags { display: none; }
-  .elsewhere-grid { grid-template-columns: 1fr; gap: 2rem; }
-  .stat-row { gap: 2rem; }
-  .hero-name { font-size: clamp(3rem, 10vw, 6rem); }
-  .contact-heading { font-size: clamp(2.5rem, 9vw, 5rem); }
+  :root { --pad-x: 2rem; }
+  #top-nav { padding: 1.5rem var(--pad-x); }
+  .s-inner { padding-top: 5.5rem; }
+  /* One column: everything spans the full measure */
+  .grid > *, .hero-foot > * { grid-column: 1 / -1 !important; }
+  #about .body-text { margin-top: 0; }
+  .hero-name .clip + .clip { padding-left: calc(100% / 12 * 1); }
+  .hero-foot { row-gap: 1.75rem; }
+  .hero-actions em { justify-content: flex-start; }
+  .work-intro { margin-top: 1rem; }
+  .stat-row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .stat:nth-child(3) { border-left: 0; padding-left: 0; }
+  .stat { padding-bottom: 1.1rem; }
+  .stat:nth-child(n+3) { border-top: 1px solid var(--rule); }
+  .project-row { grid-template-columns: 2.25rem minmax(0, 1fr) 1.25rem; row-gap: 0.4rem; }
+  .pr-name { grid-column: 2; }
+  .pr-desc { grid-column: 2; grid-row: 2; }
+  .pr-meta { grid-column: 2; grid-row: 3; flex-direction: row; flex-wrap: wrap; justify-content: flex-start; gap: 0.4rem 1rem; text-align: left; }
+  .pr-arrow { grid-column: 3; grid-row: 1; }
+  .elsewhere-grid { grid-template-columns: 1fr; }
+  .el-block { border-left: 0; padding: 1.75rem 0 1.25rem; border-top: 1px solid var(--rule); }
+  .el-block:first-child { border-top: 0; }
   .hero-bg-number { display: none; }
-  .gallery-head { grid-template-columns: 1fr; gap: 0.5rem; }
 
-  /* Real nav replacement, not just a hidden list: side dots -> top
-     progress rule, horizontal links -> hamburger + full-screen menu. The
-     bottom section-counter is dropped too — it's a fixed, un-hiding,
-     transparent element that scrolled content passed straight under in
-     normal-flow mobile layout, and the top progress rule already answers
-     "where am I on the page". */
+  /* Real nav replacement: side dots -> top progress rule, links ->
+     hamburger + full-screen menu. The bottom counter is dropped; the top
+     progress rule already answers "where am I". */
   #side-dots { display: none; }
   #section-counter { display: none; }
   #scroll-progress { display: block; }
   .nav-links { display: none; }
   #menu-toggle { display: flex; }
 
-  /* Auto-hiding header: hides on scroll-down, reappears on scroll-up
-     (see updateNavVisibility in main.js), so the bar doesn't permanently
-     eat into a phone's limited vertical space. */
+  /* Auto-hiding header (see updateNavVisibility in main.js) */
   #top-nav, #menu-toggle { transition: transform 0.35s var(--ease); }
   body.nav-hidden #top-nav { transform: translateY(-100%); }
   body.nav-hidden #menu-toggle { transform: translateY(-150%); }
 
-  /* Gallery: two columns, fixed aspect ratio, no more JS justified-row
-     math (that's skipped below 900px in JS — see applyJustified). Image
-     and caption both go back to normal flow (stacked, not overlaid), and
-     the section grows to fit rather than clipping at one screen — there's
-     no hover on a phone, so a hover-only caption is invisible content. */
-  #gallery, .s-inner--gallery { height: auto; }
-  .gallery-grid {
-    display: grid;
-    grid-template-columns: repeat(2, 1fr);
-    gap: 1.5rem 1rem;
-    overflow: visible;
-  }
-  .gal-item {
-    flex: none;
-    display: flex;
-    flex-direction: column;
-    overflow: visible;
-  }
-  .gal-item img {
-    position: static;
-    aspect-ratio: 4 / 3;
-    width: 100%;
-    height: auto;
-  }
-  .gal-item::before { display: none; }
-  .gal-item figcaption {
-    position: static;
-    transform: none;
-    background: none;
-    padding: 0.5rem 0 0;
-    color: var(--muted);
-  }
+  /* Spread -> two columns, lead image across both, captions below */
+  .spread { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 1.75rem; }
+  .gal-item:nth-child(n) { grid-column: auto; grid-row: auto; }
+  .gal-item:nth-child(1) { grid-column: 1 / -1; }
+  .gal-media, .gal-item:nth-child(n) .gal-media { height: auto; aspect-ratio: 4 / 5; }
+  .gal-item:nth-child(1) .gal-media,
+  .gal-item:nth-child(2) .gal-media { aspect-ratio: 4 / 3; }
+  .gal-item:nth-child(2) { grid-column: 1 / -1; }
+  .gal-item figcaption { white-space: normal; }
 }
 
 @media (max-width: 768px) {
-  /* Full-screen snap is the single most common way a portfolio becomes
-     unusable on a phone — content that overflows a snap section becomes
-     unreachable. Drop it for normal document flow with generous padding. */
+  /* No full-screen snapping on phones: normal document flow. */
   html { scroll-snap-type: none; }
-  .s { scroll-snap-align: none; height: auto; padding: 4rem 0; }
+  .s { scroll-snap-align: none; min-height: 0; padding: 1rem 0; }
+  #home { min-height: 100svh; }
 }
 
 @media (max-width: 600px) {
-  .s-inner { padding: 0 1.5rem; padding-top: 5rem; }
+  :root { --pad-x: 1.25rem; }
   .hero-actions em { flex-direction: column; align-items: flex-start; gap: 1.25rem; }
-  .gallery-grid { grid-template-columns: 1fr; }
+  .spread { grid-template-columns: 1fr; }
+  .gal-media, .gal-item:nth-child(n) .gal-media { aspect-ratio: 4 / 3; }
+  .gal-item:nth-child(1) .gal-media { aspect-ratio: 4 / 5; }
 }
 
 /* Mandatory snapping can trap content taller than the viewport on short
-   laptop screens (About / Elsewhere). Fall back to proximity there.
-   (Below 768px snapping is off entirely — see above.) */
-@media (max-height: 700px) and (min-width: 769px) {
+   laptop screens. Fall back to proximity there. */
+@media (max-height: 760px) and (min-width: 769px) {
   html { scroll-snap-type: y proximity; }
 }
 
@@ -1161,6 +1115,7 @@ em[data-text].is-glitching::after {
     transform: none !important;
     opacity: 1 !important;
   }
+  .gal-media { clip-path: none !important; }
   #page-transition { transition: none !important; }
 
   /* Deliberate exception: the loader's F/S mark is the site's identity

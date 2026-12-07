@@ -8,6 +8,8 @@
 // If the CDN is blocked or slow, fall back to CSS-only final state
 // (see .no-gsap rules in style.css) instead of a blank page.
 if (!window.gsap) document.documentElement.classList.add('no-gsap');
+// CSS-only reveals (the gallery wipe) key off this, so no-JS shows everything.
+document.documentElement.classList.add('has-js');
 
 // ── Footer year ────────────────────────────────────
 // The static 2026 in the markup stays as the no-JS fallback.
@@ -199,7 +201,7 @@ function onLoaderDone() {
 // ── Section tracking (native scroll) ───────────────
 // Single observer drives three things as sections cross the viewport:
 // the current index (for nav/dots/counter + hash sync), the one-time
-// entrance animation, and lazy triggers (GitHub fetch, gallery layout).
+// entrance animation (which also starts the CSS gallery wipe via data-animated).
 function onSectionIntersect(entries) {
   entries.forEach(entry => {
     if (!entry.isIntersecting) return;
@@ -207,8 +209,6 @@ function onSectionIntersect(entries) {
     current = idx;
     updateNav(idx);
     history.replaceState(null, '', '#' + entry.target.id);
-
-    if (idx === 4) onGalleryActivate();
 
     if (!entry.target.dataset.animated) {
       entry.target.dataset.animated = '1';
@@ -273,7 +273,7 @@ function ptOut(done) {
 }
 
 // ── Section enter animations ───────────────────────
-const DELAY_MAP = { d1: 0.12, d2: 0.24, d3: 0.36, d4: 0.48, d5: 0.6 };
+const DELAY_MAP = { d1: 0.14, d2: 0.32, d3: 0.48, d4: 0.62, d5: 0.72 };
 
 function animateIn(section) {
   if (!window.gsap) return;       // CSS .no-gsap rules already show the final state
@@ -285,27 +285,27 @@ function animateIn(section) {
   gsap.set(ups, { y: '115%' });
 
   if (eyebrow) {
-    gsap.set(eyebrow, { opacity: 0, y: 12 });
-    gsap.to(eyebrow, { opacity: 1, y: 0, duration: 0.6, ease: 'expo.out', delay: 0.25 });
+    gsap.set(eyebrow, { opacity: 0 });
+    gsap.to(eyebrow, { opacity: 1, duration: 1, ease: 'expo.out', delay: 0.3 });
   }
 
   ups.forEach(el => {
     const extra = [...el.classList].reduce((acc, c) => DELAY_MAP[c] ?? acc, 0);
-    gsap.to(el, { y: '0%', duration: 0.95, ease: 'expo.out', delay: 0.28 + extra });
+    gsap.to(el, { y: '0%', duration: 1.3, ease: 'expo.out', delay: 0.3 + extra });
   });
 
   // Stagger project rows
   const rows = section.querySelectorAll('.project-row');
   if (rows.length) {
-    gsap.set(rows, { opacity: 0, x: -14 });
-    gsap.to(rows, { opacity: 1, x: 0, duration: 0.5, ease: 'expo.out', stagger: 0.06, delay: 0.35 });
+    gsap.set(rows, { opacity: 0 });
+    gsap.to(rows, { opacity: 1, duration: 1.1, ease: 'expo.out', stagger: 0.09, delay: 0.55 });
   }
 
   // Stagger elsewhere blocks
   const elBlocks = section.querySelectorAll('.el-block');
   if (elBlocks.length) {
-    gsap.set(elBlocks, { opacity: 0, y: 20 });
-    gsap.to(elBlocks, { opacity: 1, y: 0, duration: 0.6, ease: 'expo.out', stagger: 0.12, delay: 0.45 });
+    gsap.set(elBlocks, { opacity: 0 });
+    gsap.to(elBlocks, { opacity: 1, duration: 1.2, ease: 'expo.out', stagger: 0.16, delay: 0.5 });
   }
 }
 
@@ -365,44 +365,31 @@ function renderProjects(list) {
     num.className = 'pr-num';
     num.textContent = String(i + 1).padStart(2, '0');
 
-    const info = document.createElement('span');
-    info.className = 'pr-info';
     const name = document.createElement('span');
     name.className = 'pr-name';
     name.textContent = proj.title;
+
     const desc = document.createElement('span');
     desc.className = 'pr-desc';
     desc.textContent = proj.blurb;
-    info.append(name, desc);
 
+    // Tags and (once enriched) language, right-aligned in mono
+    const meta = document.createElement('span');
+    meta.className = 'pr-meta';
     const tags = document.createElement('span');
     tags.className = 'pr-tags';
-    (proj.tags || []).forEach(t => {
-      const tagEl = document.createElement('span');
-      tagEl.textContent = t;
-      tags.appendChild(tagEl);
-    });
-
+    tags.textContent = (proj.tags || []).join(' · ');
     const langSlot = document.createElement('span');
     langSlot.className = 'pr-lang-slot';
+    meta.append(tags, langSlot);
 
     const arrow = document.createElement('span');
     arrow.className = 'pr-arrow';
     arrow.setAttribute('aria-hidden', 'true');
     arrow.innerHTML = '<svg viewBox="0 0 24 24" fill="none"><path d="M7 17L17 7M17 7H7M17 7V17" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 
-    row.append(num, info, tags, langSlot, arrow);
+    row.append(num, name, desc, meta, arrow);
     container.appendChild(row);
-
-    row.addEventListener('mousemove', e => {
-      if (!window.gsap) return;
-      const r = row.getBoundingClientRect();
-      gsap.to(row, { rotateX: ((e.clientY - r.top) / r.height - 0.5) * 4, duration: 0.35, ease: 'power2.out', transformPerspective: 1000 });
-    });
-    row.addEventListener('mouseleave', () => {
-      if (!window.gsap) return;
-      gsap.to(row, { rotateX: 0, duration: 0.5, ease: 'expo.out' });
-    });
   });
 
   refreshMagnetEls(); // rows are <a> tags, so they're cursor magnet targets too
@@ -488,80 +475,6 @@ document.querySelectorAll('[data-to]').forEach(el => {
     jumpTo(+el.dataset.to, { push: true });
   });
 });
-
-// ── Justified gallery layout ───────────────────────
-// Below 900px the gallery is a plain CSS grid (see style.css) — this
-// fixed two-row justified math assumes a desktop-width single row pair
-// and is skipped entirely there rather than fighting the grid.
-let galGrid, galItems, galImgs;
-let galImgsReady    = false;
-let galSectionShown = false;
-
-function isNarrowViewport() {
-  return window.innerWidth <= 900;
-}
-
-function initGallery() {
-  galGrid  = document.querySelector('.gallery-grid');
-  if (!galGrid) return;
-  galItems = [...galGrid.querySelectorAll('.gal-item')];
-  galImgs  = galItems.map(i => i.querySelector('img'));
-
-  Promise.all(galImgs.map(img => {
-    if (!img) return Promise.resolve();
-    if (img.complete && img.naturalWidth > 0) return Promise.resolve();
-    return new Promise(r => { img.onload = r; img.onerror = r; });
-  })).then(() => {
-    galImgsReady = true;
-    // If user already navigated to gallery while images were loading, apply now
-    if (galSectionShown) requestAnimationFrame(applyJustified);
-  });
-
-  window.addEventListener('resize', () => {
-    if (galImgsReady && galSectionShown) applyJustified();
-  }, { passive: true });
-}
-
-function applyJustified() {
-  if (isNarrowViewport()) return;
-  const GAP = 4;
-  const W   = galGrid.clientWidth;
-  const H   = galGrid.clientHeight;
-  if (!W || !H) return;
-
-  const n      = galItems.length;
-  const ratios = galImgs.map(img =>
-    img && img.naturalWidth ? img.naturalWidth / img.naturalHeight : 1
-  );
-
-  // Find the row split that gives the most equal row heights
-  let bestSplit = Math.ceil(n / 2), bestDiff = Infinity;
-  for (let k = 1; k < n; k++) {
-    const h1 = (W - GAP * (k - 1))     / ratios.slice(0, k).reduce((s, r) => s + r, 0);
-    const h2 = (W - GAP * (n - k - 1)) / ratios.slice(k).reduce((s, r) => s + r, 0);
-    const diff = Math.abs(h1 - h2);
-    if (diff < bestDiff) { bestDiff = diff; bestSplit = k; }
-  }
-
-  const rowH = (H - GAP) / 2;
-  [[galItems.slice(0, bestSplit), ratios.slice(0, bestSplit)],
-   [galItems.slice(bestSplit),    ratios.slice(bestSplit)]
-  ].forEach(([rowItems, rowRatios]) => {
-    const sumR  = rowRatios.reduce((s, r) => s + r, 0);
-    const avail = W - GAP * (rowItems.length - 1);
-    rowItems.forEach((item, i) => {
-      // flex-grow proportional to ratio → browser fills row exactly, no rounding gaps
-      item.style.flex   = `${rowRatios[i]} 1 ${(rowRatios[i] / sumR * avail).toFixed(2)}px`;
-      item.style.height = `${rowH}px`;
-    });
-  });
-}
-
-// Called from onSectionIntersect when gallery (idx 4) becomes visible
-function onGalleryActivate() {
-  galSectionShown = true;
-  if (galImgsReady) requestAnimationFrame(applyJustified);
-}
 
 // ── Glitch ─────────────────────────────────────────
 // Seeded per-burst randomisation (via CSS custom properties, see
@@ -798,7 +711,6 @@ if (menuToggle && mobileMenu) {
 // ── Init ───────────────────────────────────────────
 document.addEventListener('DOMContentLoaded', () => {
   initialHashJump();
-  initGallery();
   updateScrollProgress();
   // Render + enrich once regardless of loader path so the Projects
   // section never has to wait for it later.

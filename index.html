@@ -7,8 +7,8 @@
   <meta name="description" content="Francesco Serangeli. Italian-Czech, based in Brussels. Software, politics, and cooking.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500&family=Space+Grotesk:wght@300;400;500&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
   <link rel="stylesheet" href="style.css">
   <link rel="icon" type="image/png" href="Img/FS5-avatar.png">
 </head>
@@ -87,105 +87,71 @@
 
   <main id="fp">
 
-    <!-- 00 · HOME -->
+    <!-- 01 · HOME -->
     <section class="s" id="home" data-index="0">
-      <div class="s-inner">
+      <div class="s-inner grid">
         <div class="hero">
           <div class="eyebrow">
             <span class="eyebrow-line"></span>
             <span class="eyebrow-text">Developer &nbsp;·&nbsp; Organiser &nbsp;·&nbsp; Cook</span>
           </div>
           <h1 class="hero-name">
-            <span class="clip"><em class="up" data-text="FRANCESCO">FRANCESCO</em></span>
-            <span class="clip"><em class="up d1" data-text="SERANGELI">SERANGELI</em></span>
+            <span class="clip"><em class="up" data-text="Francesco">Francesco</em></span>
+            <span class="clip"><em class="up d1 acc" data-text="Serangeli">Serangeli</em></span>
           </h1>
           <div id="glitch-line" aria-hidden="true"></div>
-          <p class="hero-sub clip"><em class="up d2">Italian-Czech, based in Brussels. I write software, work in politics, and cook like it matters.</em></p>
-          <div class="hero-actions clip">
-            <em class="up d3">
-              <a class="btn-link" href="#about" data-to="1">
-                <span>What I do</span>
-                <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 12H19M19 12L12 5M19 12L12 19" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
-              </a>
-              <a class="btn-link btn-ghost" href="#contact" data-to="5">
-                <span>Say hello</span>
-              </a>
-            </em>
+          <div class="hero-foot">
+            <p class="hero-sub clip"><em class="up d2">Italian-Czech, based in Brussels. I write software, work in politics, and cook like it matters.</em></p>
+            <div class="hero-actions clip">
+              <em class="up d3">
+                <a class="btn-link" href="#about" data-to="1">
+                  <span>What I do</span>
+                  <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 12H19M19 12L12 5M19 12L12 19" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                </a>
+                <a class="btn-link btn-ghost" href="#contact" data-to="5">
+                  <span>Say hello</span>
+                </a>
+              </em>
+            </div>
           </div>
         </div>
-        <div class="hero-bg-number" aria-hidden="true">01</div>
         <div class="scroll-indicator" aria-hidden="true">
           <div class="scroll-track"><div class="scroll-thumb"></div></div>
           <span>Scroll</span>
         </div>
       </div>
+      <div class="hero-bg-number" aria-hidden="true">01</div>
     </section>
 
-    <!-- 01 · ABOUT -->
+    <!-- 02 · ABOUT -->
     <section class="s" id="about" data-index="1">
-      <div class="s-inner">
-        <div class="two-col">
-          <div class="col-meta">
-            <span class="tag-label">About</span>
-            <span class="tag-num">02</span>
-          </div>
-          <div class="col-body">
-            <h2 class="section-heading">
-              <span class="clip"><em class="up">More than</em></span>
-              <span class="clip"><em class="up d1">one thing</em></span>
-              <span class="clip"><em class="up d2">at a time.</em></span>
-            </h2>
-            <p class="body-text clip"><em class="up d3">
-              I'm Francesco. Born in Tuscany, half Czech, currently in Brussels reading Social Sciences at the VUB, with political science ahead in the final year. I sit on a student board, work on youth policy back in Italy, and build small tools whenever a problem annoys me enough. I trained in a professional kitchen before any of that, and it's still the part I'm least willing to give up.
-            </em></p>
-            <div class="stat-row">
-              <div class="stat clip">
-                <em class="up d4">
-                  <span class="stat-label">Based in</span>
-                  <span class="stat-val">Brussels, BE</span>
-                </em>
-              </div>
-              <div class="stat clip">
-                <em class="up d4">
-                  <span class="stat-label">From</span>
-                  <span class="stat-val">Pontedera, Tuscany</span>
-                </em>
-              </div>
-              <div class="stat clip">
-                <em class="up d5">
-                  <span class="stat-label">Studying</span>
-                  <span class="stat-val">Social Sciences — VUB</span>
-                </em>
-              </div>
-              <div class="stat clip">
-                <em class="up d5">
-                  <span class="stat-label">Online</span>
-                  <span class="stat-val">
-                    <a href="https://github.com/aerusW" target="_blank" rel="noopener">aerusW ↗</a>
-                  </span>
-                </em>
-              </div>
-            </div>
-          </div>
+      <div class="s-inner grid">
+        <header class="run-head"><span class="rh-num">02</span><span>About</span></header>
+        <h2 class="section-heading">
+          <span class="clip"><em class="up">More than</em></span>
+          <span class="clip"><em class="up d1">one thing</em></span>
+          <span class="clip"><em class="up d2">at a <span class="acc">time.</span></em></span>
+        </h2>
+        <p class="body-text clip"><em class="up d3">I'm Francesco. Born in Tuscany, half Czech, currently in Brussels reading Social Sciences at the VUB, with political science ahead in the final year. I sit on a student board, work on youth policy back in Italy, and build small tools whenever a problem annoys me enough. I trained in a professional kitchen before any of that, and it's still the part I'm least willing to give up.</em></p>
+        <div class="stat-row">
+          <div class="stat clip"><em class="up d4"><span class="stat-label">Based in</span><span class="stat-val">Brussels, BE</span></em></div>
+          <div class="stat clip"><em class="up d4"><span class="stat-label">From</span><span class="stat-val">Pontedera, Tuscany</span></em></div>
+          <div class="stat clip"><em class="up d5"><span class="stat-label">Studying</span><span class="stat-val">Social Sciences — VUB</span></em></div>
+          <div class="stat clip"><em class="up d5"><span class="stat-label">Online</span><span class="stat-val"><a href="https://github.com/aerusW" target="_blank" rel="noopener">aerusW ↗</a></span></em></div>
         </div>
-        <div class="hero-bg-number" aria-hidden="true">02</div>
       </div>
+      <div class="hero-bg-number" aria-hidden="true">02</div>
     </section>
 
-    <!-- 02 · PROJECTS -->
+    <!-- 03 · PROJECTS -->
     <section class="s" id="projects" data-index="2">
-      <div class="s-inner">
-        <div class="work-head">
-          <div class="col-meta">
-            <span class="tag-label">Projects</span>
-            <span class="tag-num">03</span>
-          </div>
-          <h2 class="section-heading tight">
-            <span class="clip"><em class="up">Open</em></span>
-            <span class="clip"><em class="up d1">source work.</em></span>
-          </h2>
-          <p class="work-intro clip"><em class="up d2">A few things I've built and kept. Everything here is public — the rest isn't finished.</em></p>
-        </div>
+      <div class="s-inner grid">
+        <header class="run-head"><span class="rh-num">03</span><span>Projects</span></header>
+        <h2 class="section-heading">
+          <span class="clip"><em class="up">Open</em></span>
+          <span class="clip"><em class="up d1">source <span class="acc">work.</span></em></span>
+        </h2>
+        <p class="work-intro clip"><em class="up d2">A few things I've built and kept. Everything here is public — the rest isn't finished.</em></p>
         <!-- Rendered from the projects.json allowlist; language/last-push
              badges are enriched from the GitHub API afterward if it's
              reachable. Nothing appears here unless it's in that file. -->
@@ -194,125 +160,101 @@
       <div class="hero-bg-number" aria-hidden="true">03</div>
     </section>
 
-    <!-- 03 · ELSEWHERE -->
+    <!-- 04 · ELSEWHERE -->
     <section class="s" id="elsewhere" data-index="3">
-      <div class="s-inner">
-        <div class="two-col">
-          <div class="col-meta">
-            <span class="tag-label">Elsewhere</span>
-            <span class="tag-num">04</span>
+      <div class="s-inner grid">
+        <header class="run-head"><span class="rh-num">04</span><span>Elsewhere</span></header>
+        <h2 class="section-heading">
+          <span class="clip"><em class="up">Beyond the <span class="acc">screen.</span></em></span>
+        </h2>
+        <div class="elsewhere-grid">
+          <div class="el-block">
+            <span class="el-num">4.1</span>
+            <h3 class="el-title">Politics</h3>
+            <p class="el-text">I don't follow politics from the sofa. Student representation in secondary school turned into a board seat in Brussels and youth policy work in Tuscany. Most of it is unglamorous — minutes, budgets, getting the right people into one room — and that's precisely the part that decides things.</p>
           </div>
-          <div class="col-body">
-            <h2 class="section-heading tight">
-              <span class="clip"><em class="up">Beyond the screen.</em></span>
-            </h2>
-            <div class="elsewhere-grid">
-
-              <div class="el-block">
-                <div class="el-label">Politics</div>
-                <p class="el-text">
-                  I don't follow politics from the sofa. Student representation in secondary school turned into a board seat in Brussels and youth policy work in Tuscany. Most of it is unglamorous — minutes, budgets, getting the right people into one room — and that's precisely the part that decides things.
-                </p>
-              </div>
-
-              <div class="el-block">
-                <div class="el-label">Kitchen</div>
-                <p class="el-text">
-                  I trained in a professional kitchen and never really left. Tuscan technique, mostly: few ingredients, no shortcuts, salt earlier than you think. It's the only thing that reliably makes me slow down.
-                </p>
-              </div>
-
-              <div class="el-block">
-                <div class="el-label">Workshop</div>
-                <p class="el-text">
-                  Self-hosted Linux, small hardware, and the specific satisfaction of a network that behaves. I break things deliberately so I understand them when they break by accident.
-                </p>
-              </div>
-
-            </div>
+          <div class="el-block">
+            <span class="el-num">4.2</span>
+            <h3 class="el-title">Kitchen</h3>
+            <p class="el-text">I trained in a professional kitchen and never really left. Tuscan technique, mostly: few ingredients, no shortcuts, salt earlier than you think. It's the only thing that reliably makes me slow down.</p>
+          </div>
+          <div class="el-block">
+            <span class="el-num">4.3</span>
+            <h3 class="el-title">Workshop</h3>
+            <p class="el-text">Self-hosted Linux, small hardware, and the specific satisfaction of a network that behaves. I break things deliberately so I understand them when they break by accident.</p>
           </div>
         </div>
-        <div class="hero-bg-number" aria-hidden="true">04</div>
       </div>
+      <div class="hero-bg-number" aria-hidden="true">04</div>
     </section>
 
-    <!-- 04 · GALLERY -->
+    <!-- 05 · GALLERY -->
     <section class="s" id="gallery" data-index="4">
-      <div class="s-inner s-inner--gallery">
-        <div class="gallery-head">
-          <div class="col-meta">
-            <span class="tag-label">Gallery</span>
-            <span class="tag-num">05</span>
-          </div>
-          <h2 class="section-heading tight">
-            <span class="clip"><em class="up">In pictures.</em></span>
-          </h2>
-        </div>
-        <div class="gallery-grid">
+      <div class="s-inner grid">
+        <header class="run-head"><span class="rh-num">05</span><span>Gallery</span></header>
+        <h2 class="section-heading">
+          <span class="clip"><em class="up">In <span class="acc">pictures.</span></em></span>
+        </h2>
+        <div class="spread">
           <figure class="gal-item">
-            <img src="Img/square clock.JPG" alt="Clock tower — Brussels" loading="lazy" width="1065" height="1600">
-            <figcaption>Clock tower — Brussels</figcaption>
+            <div class="gal-media"><img src="Img/square clock.JPG" alt="Clock tower, Brussels" loading="lazy" width="1065" height="1600"></div>
+            <figcaption>Clock tower, Brussels</figcaption>
           </figure>
           <figure class="gal-item">
-            <img src="Img/Risotto.jpg" alt="Red risotto — Pontedera" loading="lazy" width="1080" height="772">
-            <figcaption>Red risotto — Pontedera</figcaption>
+            <div class="gal-media"><img src="Img/next-gen-fest.jpg" alt="Next Generation Fest, 2025" loading="lazy" width="1280" height="852"></div>
+            <figcaption>Next Generation Fest, 2025</figcaption>
           </figure>
           <figure class="gal-item">
-            <img src="Img/GiovaniSI.jpg" alt="Giovanisì — Montecatini" loading="lazy" width="926" height="1600">
-            <figcaption>Giovanisì — Montecatini</figcaption>
+            <div class="gal-media"><img src="Img/Risotto.jpg" alt="Red risotto, Pontedera" loading="lazy" width="1080" height="772"></div>
+            <figcaption>Red risotto, Pontedera</figcaption>
           </figure>
           <figure class="gal-item">
-            <img src="Img/vsco.jpg" alt="Giovanisì, unimpressed — Montecatini" loading="lazy" width="756" height="1133">
-            <figcaption>Giovanisì, unimpressed — Montecatini</figcaption>
+            <div class="gal-media"><img src="Img/GiovaniSI.jpg" alt="Giovanisì, Montecatini" loading="lazy" width="926" height="1600"></div>
+            <figcaption>Giovanisì, Montecatini</figcaption>
           </figure>
           <figure class="gal-item">
-            <img src="Img/next-gen-fest.jpg" alt="Next Generation Fest — 2025" loading="lazy" width="1280" height="852">
-            <figcaption>Next Generation Fest — 2025</figcaption>
+            <div class="gal-media"><img src="Img/vsco.jpg" alt="Giovanisì, unimpressed, Montecatini" loading="lazy" width="756" height="1133"></div>
+            <figcaption>Giovanisì, unimpressed, Montecatini</figcaption>
           </figure>
         </div>
       </div>
       <div class="hero-bg-number" aria-hidden="true">05</div>
     </section>
 
-    <!-- 05 · CONTACT -->
+    <!-- 06 · CONTACT -->
     <section class="s" id="contact" data-index="5">
-      <div class="s-inner">
-        <div class="contact-wrap">
-          <div class="col-meta">
-            <span class="tag-label">Contact</span>
-            <span class="tag-num">06</span>
-          </div>
-          <h2 class="contact-heading">
-            <span class="clip"><em class="up">Talk to me</em></span>
-            <span class="clip"><em class="up d1">about anything.</em></span>
-          </h2>
-          <p class="contact-sub clip"><em class="up d2">Code, campaigns, or what to eat tonight.</em></p>
-          <div class="contact-email-wrap clip">
-            <em class="up d3">
-              <a class="contact-email" href="mailto:francesco.serangeli@proton.me">
-                <span>francesco.serangeli@proton.me</span>
-                <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M7 17L17 7M17 7H7M17 7V17" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
-              </a>
-            </em>
-          </div>
-          <div class="social-row clip">
-            <em class="up d4">
-              <a class="social-link" href="https://github.com/aerusW" target="_blank" rel="noopener">GitHub</a>
-              <span class="social-divider">—</span>
-              <a class="social-link" href="https://www.instagram.com/francesco.serangeli/" target="_blank" rel="noopener">Instagram</a>
-            </em>
-          </div>
-          <footer class="site-footer">
-            <span>© <span id="footer-year">2026</span> Francesco Serangeli</span>
-            <span>Pontedera → Brussels</span>
-          </footer>
+      <div class="s-inner grid">
+        <header class="run-head"><span class="rh-num">06</span><span>Contact</span></header>
+        <h2 class="contact-heading">
+          <span class="clip"><em class="up">Talk to me</em></span>
+          <span class="clip"><em class="up d1">about <span class="acc">anything.</span></em></span>
+        </h2>
+        <p class="contact-sub clip"><em class="up d2">Code, campaigns, or what to eat tonight.</em></p>
+        <div class="contact-email-wrap clip">
+          <em class="up d3">
+            <a class="contact-email" href="mailto:francesco.serangeli@proton.me">
+              <span>francesco.serangeli@proton.me</span>
+              <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M7 17L17 7M17 7H7M17 7V17" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </a>
+          </em>
         </div>
-        <div class="hero-bg-number" aria-hidden="true">06</div>
+        <div class="social-row clip">
+          <em class="up d4">
+            <a class="social-link" href="https://github.com/aerusW" target="_blank" rel="noopener">GitHub</a>
+            <span class="social-divider" aria-hidden="true">—</span>
+            <a class="social-link" href="https://www.instagram.com/francesco.serangeli/" target="_blank" rel="noopener">Instagram</a>
+          </em>
+        </div>
+        <footer class="site-footer">
+          <span>© <span id="footer-year">2026</span> Francesco Serangeli</span>
+          <span>Pontedera → Brussels</span>
+        </footer>
       </div>
+      <div class="hero-bg-number" aria-hidden="true">06</div>
     </section>
 
   </main>
 
-  <script src="main.js"></script>
+  <script defer src="main.js"></script>
 </body>
 </html>
