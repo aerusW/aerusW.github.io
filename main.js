@@ -244,10 +244,13 @@ function onSectionIntersect(entries) {
     history.replaceState(null, '', '#' + entry.target.id);
   });
 }
-// Phone/tablet layout (<=900px): sections are normal-flow and can be several
+// Phone/tablet layout: sections are normal-flow and can be several
 // screens tall, so "55% visible" may never happen. Track the section that
 // crosses the middle of the screen instead. Desktop keeps the original rule.
-const MOBILE_FLOW = window.matchMedia('(max-width: 900px)').matches;
+// Same rule as the touch layout in style.css: narrow screens, or any
+// touch-only device (phones and tablets in either orientation).
+const TOUCH_LAYOUT_Q = window.matchMedia('(max-width: 900px), (hover: none) and (pointer: coarse)');
+const MOBILE_FLOW = TOUCH_LAYOUT_Q.matches;
 const sectionObserver = new IntersectionObserver(onSectionIntersect,
   MOBILE_FLOW ? { rootMargin: '-50% 0px -50% 0px', threshold: 0 } : { threshold: 0.55 });
 
@@ -626,7 +629,7 @@ function updateScrollProgress() {
 const NAV_HIDE_MIN_Y = 80; // don't hide near the very top of the page
 let lastScrollY = window.scrollY;
 function updateNavVisibility() {
-  if (window.innerWidth > 900) {
+  if (!TOUCH_LAYOUT_Q.matches) {
     document.body.classList.remove('nav-hidden');
     lastScrollY = window.scrollY;
     return;
