@@ -131,7 +131,7 @@ body::before {
   align-items: center;
   justify-content: center;
   opacity: 1;
-  transition: opacity 0.85s ease;
+  transition: opacity 0.5s ease;
 }
 #fs-loader.exit { opacity: 0; }
 
@@ -579,7 +579,7 @@ body.cursor-on *::after { cursor: none !important; }
 /* UTILITY */
 .clip { overflow: hidden; display: block; }
 .clip em { font-style: normal; display: block; }
-.up { transform: translateY(115%); will-change: transform; }
+.up { will-change: transform; }
 .d1 { } .d2 { } .d3 { } .d4 { } .d5 { }
 
 /* Background section numbers: big outlined numerals, set top right in
@@ -638,7 +638,6 @@ body.cursor-on *::after { cursor: none !important; }
   align-items: center;
   gap: 1rem;
   margin-bottom: 1.5rem;
-  opacity: 0;
 }
 .eyebrow-line {
   width: 2.25rem; height: 1px;
@@ -818,9 +817,6 @@ em[data-text].is-glitching::after {
   border-top: 1px solid var(--rule);
 }
 .project-row {
-  /* Hidden until animateIn() reveals it (see the .no-gsap and
-     reduced-motion overrides for the cases where that never runs). */
-  opacity: 0;
   display: grid;
   grid-template-columns: 3.5rem minmax(0, 4fr) minmax(0, 5fr) minmax(0, 3fr) 1.5rem;
   column-gap: var(--gutter);
@@ -913,9 +909,7 @@ em[data-text].is-glitching::after {
   margin-top: 0.5rem;
   border-top: 1px solid var(--rule);
 }
-/* Same reasoning as .project-row — hidden until animateIn() reveals it. */
 .el-block {
-  opacity: 0;
   padding: 1.75rem clamp(1.25rem, 2.5vw, 2.75rem) 0.5rem;
   border-left: 1px solid var(--rule);
 }
@@ -1186,10 +1180,6 @@ em[data-text].is-glitching::after {
   .s-inner { padding: 3.25rem var(--pad-x) 2.75rem; }
   .run-head { margin-bottom: 1.25rem; }
 
-  /* Content is simply there as you scroll; only the hero animates */
-  .s:not(#home) .up,
-  .project-row,
-  .el-block { transform: none !important; opacity: 1 !important; }
 
   /* Hero: fills the first screen, name anchored low, in thumb reach */
   #home { min-height: calc(100svh - var(--bar-h) - env(safe-area-inset-bottom)); align-items: flex-end; }
@@ -1354,4 +1344,5 @@ em[data-text].is-glitching::after {
     animation-duration: 0.55s !important;
     animation-iteration-count: 1 !important;
   }
+
 }

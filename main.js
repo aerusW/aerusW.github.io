@@ -27,6 +27,7 @@ const dots       = [...document.querySelectorAll('.dot')];
 const navLinks   = [...document.querySelectorAll('.nav-link')];
 const counter    = document.getElementById('counter-current');
 
+
 const loader     = document.getElementById('fs-loader');
 const loaderName = loader.querySelector('.loader-name');
 
@@ -146,9 +147,10 @@ document.addEventListener('pointerout', e => {
 });
 
 // ── FS Loader ──────────────────────────────────────
-// A genuine preloader: it waits on real asset resolution (fonts and a
-// GitHub prefetch) capped by a 4000ms ceiling, with an
-// 1100ms floor so it never flashes.
+// A genuine preloader: the FS mark holds until the page has really loaded
+// (fonts, the projects manifest, the window load event), capped at 4000ms
+// so a slow connection can't keep anyone stuck behind it. Then it fades
+// straight onto the finished page: there are no entrance animations.
 //
 // Deliberately has zero GSAP involvement — every visual here is a plain
 // CSS keyframe/transition. GSAP chains kept breaking cross-browser and
@@ -157,7 +159,7 @@ document.addEventListener('pointerout', e => {
 // transitionend) with a setTimeout as backup, not a timeline that has to
 // complete every step in order. The mark: F and S snap in hard from
 // opposite sides and glitch-flash on landing.
-const LOADER_FLOOR = 1100;
+const LOADER_FLOOR = 0; // the F/S snap itself (~0.7s) is the only minimum
 const LOADER_CEILING = 4000;
 
 function wait(ms) {
@@ -165,9 +167,10 @@ function wait(ms) {
 }
 
 function buildLoaderAssets(projectsPromise) {
-  const assets = [document.fonts.ready];
-  assets.push(projectsPromise);
-  return assets;
+  const pageLoaded = document.readyState === 'complete'
+    ? Promise.resolve()
+    : new Promise(r => window.addEventListener('load', r, { once: true }));
+  return [document.fonts.ready, projectsPromise, pageLoaded];
 }
 
 // Plays the F/S snap-in once. Resolves as soon as it's visually settled
@@ -194,7 +197,7 @@ function fadeOutLoader() {
   return new Promise(resolve => {
     loader.addEventListener('transitionend', resolve, { once: true });
     loader.classList.add('exit');
-    setTimeout(resolve, 1100); // hard cap
+    setTimeout(resolve, 700); // hard cap
   });
 }
 
@@ -213,28 +216,25 @@ async function runLoader(projectsPromise) {
   } catch (e) {
     // Whatever broke, the loader still fades out below.
   } finally {
-    await fadeOutLoader();
-    onLoaderDone();
+    const fading = fadeOutLoader();
+    startPage();
+    await fading;
+    loader.style.display = 'none';
   }
 }
 
-function onLoaderDone() {
+// No entrance animations: once the loader starts fading the page is
+// simply there. This starts section tracking and the glitch schedule.
+function startPage() {
   if (loaded) return;
   loaded = true;
-  loader.style.display = 'none';
-  // Only start watching sections once the loader is out of the way, so the
-  // entrance animation for whichever section is in view plays as a reveal
-  // rather than finishing silently behind the opaque loader.
   sections.forEach(s => sectionObserver.observe(s));
-  // First burst no earlier than 2.5s after the loader clears (see
-  // syncGlitchScheduling's glitchStarted branch).
+  // First glitch burst 2.5-3s after the page is up (see syncGlitchScheduling)
   syncGlitchScheduling();
 }
 
 // ── Section tracking (native scroll) ───────────────
-// Single observer drives three things as sections cross the viewport:
-// the current index (for nav/dots/counter + hash sync), the one-time
-// entrance animation.
+// The observer tracks which section is current (nav, dots, counter, hash).
 function onSectionIntersect(entries) {
   entries.forEach(entry => {
     if (!entry.isIntersecting) return;
@@ -242,11 +242,6 @@ function onSectionIntersect(entries) {
     current = idx;
     updateNav(idx);
     history.replaceState(null, '', '#' + entry.target.id);
-
-    if (!entry.target.dataset.animated) {
-      entry.target.dataset.animated = '1';
-      animateIn(entry.target);
-    }
   });
 }
 // Phone/tablet layout (<=900px): sections are normal-flow and can be several
@@ -282,8 +277,8 @@ function jumpTo(idx, { push = false } = {}) {
   }
 }
 
-// Scroll to the initial hash (if any) while the loader still covers the
-// screen, so there's no visible jump once it clears.
+// Jump to the initial hash (if any) straight away, before the first paint
+// settles, so a deep link opens on its section.
 function initialHashJump() {
   const idx = sectionIds.indexOf(location.hash.slice(1));
   if (idx > 0) sections[idx].scrollIntoView({ behavior: 'instant', block: 'start' });
@@ -308,46 +303,6 @@ function ptOut(done) {
   const tl = gsap.timeline({ onComplete: done });
   tl.to(ptMono,    { opacity: 0, y: -24, duration: 0.28, ease: 'expo.in' });
   tl.to(ptCurtain, { scaleY: 0, transformOrigin: 'top', duration: 0.52, ease: 'expo.inOut' }, '-=0.08');
-}
-
-// ── Section enter animations ───────────────────────
-const DELAY_MAP = { d1: 0.14, d2: 0.32, d3: 0.48, d4: 0.62, d5: 0.72 };
-
-function animateIn(section) {
-  if (!window.gsap) return;       // CSS .no-gsap rules already show the final state
-  // On phones only the hero animates; everything else is simply there as
-  // you scroll (style.css shows it), so content never lags behind a thumb.
-  if (MOBILE_FLOW && section.id !== 'home') return;
-  if (prefersReducedMotion()) return; // CSS reduced-motion rules already show the final state
-
-  const ups     = section.querySelectorAll('.up');
-  const eyebrow = section.querySelector('.eyebrow');
-
-  gsap.set(ups, { y: '115%' });
-
-  if (eyebrow) {
-    gsap.set(eyebrow, { opacity: 0 });
-    gsap.to(eyebrow, { opacity: 1, duration: 1, ease: 'expo.out', delay: 0.3 });
-  }
-
-  ups.forEach(el => {
-    const extra = [...el.classList].reduce((acc, c) => DELAY_MAP[c] ?? acc, 0);
-    gsap.to(el, { y: '0%', duration: 1.3, ease: 'expo.out', delay: 0.3 + extra });
-  });
-
-  // Stagger project rows
-  const rows = section.querySelectorAll('.project-row');
-  if (rows.length) {
-    gsap.set(rows, { opacity: 0 });
-    gsap.to(rows, { opacity: 1, duration: 1.1, ease: 'expo.out', stagger: 0.09, delay: 0.55 });
-  }
-
-  // Stagger elsewhere blocks
-  const elBlocks = section.querySelectorAll('.el-block');
-  if (elBlocks.length) {
-    gsap.set(elBlocks, { opacity: 0 });
-    gsap.to(elBlocks, { opacity: 1, duration: 1.2, ease: 'expo.out', stagger: 0.16, delay: 0.5 });
-  }
 }
 
 const mbNum  = document.querySelector('#m-bar .mb-num');
@@ -795,14 +750,8 @@ if (menuToggle && mobileMenu) {
 document.addEventListener('DOMContentLoaded', () => {
   initialHashJump();
   updateScrollProgress();
-  // Render + enrich once regardless of loader path so the Projects
-  // section never has to wait for it later.
-  const projectsPromise = loadProjects();
-  // The loader itself has no GSAP dependency, so it runs the same way
-  // whether or not the CDN loaded — only the rest of the site's entrance
-  // animations are gated on window.gsap (see animateIn/.no-gsap).
-  runLoader(projectsPromise);
-  // Safety net: if the loader's async sequence somehow never settles,
-  // force it out of the way instead of leaving the site stuck behind it.
-  setTimeout(() => { if (!loaded) onLoaderDone(); }, LOADER_CEILING + 5000);
+  runLoader(loadProjects());
+  // Safety net: if the loader's sequence somehow never settles, get it
+  // out of the way instead of leaving the site stuck behind it.
+  setTimeout(() => { if (!loaded) { startPage(); loader.style.display = 'none'; } }, LOADER_CEILING + 3000);
 });
