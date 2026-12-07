@@ -1322,6 +1322,15 @@ em[data-text].is-glitching::after {
   }
   .mm-link { width: 50%; min-height: 48px; font-size: clamp(1.5rem, 4.5vw, 2rem); }
   .mm-actions { margin-top: auto; }
+  /* never cut anything off: the menu scrolls if it still doesn't fit */
+  .mm-nav { overflow-y: auto; }
+}
+/* Very short (landscape with the browser's address bar showing): links in
+   three columns, two rows, so the quick actions fit underneath */
+@media (hover: none) and (pointer: coarse) and (max-height: 340px) {
+  .mm-nav { padding-top: calc(1.25rem + env(safe-area-inset-top)); padding-bottom: calc(0.75rem + env(safe-area-inset-bottom)); }
+  .mm-link { width: 33.333%; min-height: 44px; font-size: clamp(1.25rem, 3.6vw, 1.6rem); }
+  .mm-actions { margin-top: 0.75rem; }
 }
 /* Notch/rounded corners in landscape */
 @media (max-width: 900px), (hover: none) and (pointer: coarse) {
