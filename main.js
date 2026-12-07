@@ -393,7 +393,9 @@ function renderProjects(list) {
     meta.className = 'pr-meta';
     const tags = document.createElement('span');
     tags.className = 'pr-tags';
-    tags.textContent = (proj.tags || []).join(' · ');
+    // A contributor row already carries the Contributor badge by its title
+    const isContrib = ownerOf(proj) !== GH_USER;
+    tags.textContent = (proj.tags || []).filter(t => !(isContrib && t === 'Contributor')).join(' · ');
     const langSlot = document.createElement('span');
     langSlot.className = 'pr-lang-slot';
     meta.append(tags, langSlot);

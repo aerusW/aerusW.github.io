@@ -810,7 +810,7 @@ em[data-text].is-glitching::after {
 /* ================================================
    PROJECTS — an index, not cards
    ================================================ */
-#projects .section-heading { grid-column: 1 / 8; margin-bottom: 0; }
+#projects .section-heading { grid-column: 1 / 8; margin-bottom: 0; font-size: clamp(2.25rem, 1.5rem + 2.6vw, 4rem); }
 .work-intro {
   grid-column: 9 / -1;
   align-self: end;
@@ -818,7 +818,7 @@ em[data-text].is-glitching::after {
 }
 .project-list {
   grid-column: 1 / -1;
-  margin-top: clamp(2rem, 5vh, 3.5rem);
+  margin-top: clamp(1.25rem, 3.5vh, 2.25rem);
   border-top: 1px solid var(--rule);
 }
 .project-row {
@@ -829,7 +829,7 @@ em[data-text].is-glitching::after {
   grid-template-columns: 3.5rem minmax(0, 4fr) minmax(0, 5fr) minmax(0, 3fr) 1.5rem;
   column-gap: var(--gutter);
   align-items: baseline;
-  padding: 1.4rem 0;
+  padding: clamp(0.8rem, 1.9vh, 1.2rem) 0;
   border-bottom: 1px solid var(--rule);
   position: relative;
   transition: padding-left 0.6s var(--ease);
@@ -857,8 +857,8 @@ em[data-text].is-glitching::after {
 }
 .pr-name {
   font-family: var(--display);
-  font-size: var(--step-2);
-  line-height: 1.1;
+  font-size: clamp(1.25rem, 1.05rem + 0.7vw, 1.75rem);
+  line-height: 1.15;
 }
 .pr-contrib {
   font-family: var(--mono);
@@ -924,14 +924,6 @@ em[data-text].is-glitching::after {
   border-left: 1px solid var(--rule);
 }
 .el-block:first-child { border-left: 0; padding-left: 0; }
-.el-num {
-  display: block;
-  font-family: var(--mono);
-  font-size: var(--step--2);
-  letter-spacing: 0.12em;
-  color: var(--muted);
-  margin-bottom: 1.25rem;
-}
 .el-title {
   font-family: var(--display);
   font-weight: 400;
@@ -1072,6 +1064,8 @@ em[data-text].is-glitching::after {
    laptop screens. Fall back to proximity there. */
 @media (max-height: 760px) and (min-width: 769px) {
   html { scroll-snap-type: y proximity; }
+  /* the side dots already say where you are; the counter would sit on content */
+  #section-counter { display: none; }
 }
 
 /* ================================================
