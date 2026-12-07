@@ -24,7 +24,7 @@
   --accent:      #c8102e;   /* rules and marks only: 3.34:1 is too low for small text */
 
   /* Type */
-  --display: 'Roboto', system-ui, sans-serif;
+  --display: 'Space Grotesk', sans-serif;
   --font:    'Space Grotesk', sans-serif;
   --mono:    'Space Mono', monospace;
   --step--2: 0.6875rem;                                   /* mono labels */
@@ -195,9 +195,9 @@ body::before {
 .pt-monogram {
   position: relative;
   font-family: var(--display);
-  font-style: italic;
   font-size: clamp(4rem, 9vw, 8rem);
-  font-weight: 400;
+  font-weight: 700;
+  letter-spacing: -0.03em;
   opacity: 0;
   transform: translateY(24px);
   will-change: opacity, transform;
@@ -497,7 +497,8 @@ body.cursor-on *::after { cursor: none !important; }
   gap: 1rem;
   font-family: var(--display);
   font-size: clamp(2.25rem, 10vw, 3.25rem);
-  font-weight: 400;
+  font-weight: 700;
+  letter-spacing: -0.02em;
   line-height: 1.05;
   color: var(--text);
 }
@@ -601,15 +602,15 @@ body.cursor-on *::after { cursor: none !important; }
   z-index: -1;
 }
 
-/* Headings: Roboto, set quietly. One accent word per heading in --text-2. */
+/* Headings: Space Grotesk bold, as before the refresh. One accent word per heading in --text-2. */
 .section-heading,
 .contact-heading {
   grid-column: 1 / 9;
   font-family: var(--display);
-  font-weight: 500;
+  font-weight: 700;
   font-size: var(--step-4);
-  line-height: 1.02;
-  letter-spacing: -0.035em;
+  line-height: 1.03;
+  letter-spacing: -0.03em;
   margin-bottom: 2.5rem;
 }
 /* Serif descenders and italic overhang need room inside the reveal clip */
@@ -655,9 +656,9 @@ body.cursor-on *::after { cursor: none !important; }
 .hero-name {
   font-family: var(--display);
   font-size: var(--step-5);
-  font-weight: 500;
+  font-weight: 700;
   line-height: 0.95;
-  letter-spacing: -0.045em;
+  letter-spacing: -0.04em;
   margin-bottom: clamp(2rem, 5vh, 3.5rem);
 }
 /* Second line set in from the margin — asymmetric, like a masthead */
