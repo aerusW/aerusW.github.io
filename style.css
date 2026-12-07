@@ -748,11 +748,12 @@ em[data-text].is-glitching::after {
 /* ================================================
    ABOUT
    ================================================ */
-#about .section-heading { grid-column: 1 / 8; }
+#about .section-heading { grid-column: 1 / 7; grid-row: 2; }
 #about .body-text {
-  grid-column: 7 / 12;
-  margin-top: -0.5rem;
-  margin-bottom: 3rem;
+  grid-column: 7 / -1;
+  grid-row: 2;
+  align-self: end;
+  margin-bottom: 2.5rem;
 }
 .stat-row {
   grid-column: 1 / -1;
@@ -772,8 +773,8 @@ em[data-text].is-glitching::after {
 }
 .stat-val {
   font-family: var(--display);
-  font-size: var(--step-2);
-  line-height: 1.1;
+  font-size: var(--step-1);
+  line-height: 1.25;
 }
 .stat-val a {
   border-bottom: 1px solid var(--rule-strong);
@@ -907,9 +908,11 @@ em[data-text].is-glitching::after {
 /* ================================================
    GALLERY — an editorial spread
    ================================================ */
-#gallery .section-heading { margin-bottom: 1.75rem; }
+#gallery .section-heading { margin-bottom: 1.5rem; }
+#gallery .s-inner { padding-bottom: 2rem; }
+#gallery .run-head { margin-bottom: 1.5rem; }
 .spread {
-  --spread-h: max(26rem, calc(100svh - 19rem));
+  --spread-h: max(22rem, calc(100svh - 22rem));
   grid-column: 1 / -1;
   display: grid;
   grid-template-columns: repeat(12, minmax(0, 1fr));
@@ -1035,7 +1038,7 @@ em[data-text].is-glitching::after {
   .s-inner { padding-top: 5.5rem; }
   /* One column: everything spans the full measure */
   .grid > *, .hero-foot > * { grid-column: 1 / -1 !important; }
-  #about .body-text { margin-top: 0; }
+  #about .section-heading, #about .body-text { grid-row: auto; }
   .hero-name .clip + .clip { padding-left: calc(100% / 12 * 1); }
   .hero-foot { row-gap: 1.75rem; }
   .hero-actions em { justify-content: flex-start; }
@@ -1052,7 +1055,7 @@ em[data-text].is-glitching::after {
   .elsewhere-grid { grid-template-columns: 1fr; }
   .el-block { border-left: 0; padding: 1.75rem 0 1.25rem; border-top: 1px solid var(--rule); }
   .el-block:first-child { border-top: 0; }
-  .hero-bg-number { display: none; }
+  .hero-bg-number, .scroll-indicator { display: none; }
 
   /* Real nav replacement: side dots -> top progress rule, links ->
      hamburger + full-screen menu. The bottom counter is dropped; the top
