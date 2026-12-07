@@ -102,6 +102,33 @@
   const fp = document.getElementById('fp');
 
   let items = [], active = 0, lastFocus = null;
+  let pageScrollY = 0;
+  let bodyLockStyles = null;
+
+  function lockPageScroll() {
+    pageScrollY = window.scrollY;
+    bodyLockStyles = {
+      position: document.body.style.position,
+      top: document.body.style.top,
+      left: document.body.style.left,
+      right: document.body.style.right,
+      width: document.body.style.width,
+    };
+    Object.assign(document.body.style, {
+      position: 'fixed',
+      top: `-${pageScrollY}px`,
+      left: '0',
+      right: '0',
+      width: '100%',
+    });
+  }
+
+  function unlockPageScroll() {
+    if (!bodyLockStyles) return;
+    Object.assign(document.body.style, bodyLockStyles);
+    bodyLockStyles = null;
+    window.scrollTo(0, pageScrollY);
+  }
 
   function render() {
     const q = input.value.trim().toLowerCase();
@@ -171,18 +198,20 @@
       document.getElementById('menu-toggle')?.click();
     }
     lastFocus = document.activeElement;
+    lockPageScroll();
     root.hidden = false;
     fp?.setAttribute('inert', '');
     input.value = '';
     active = 0;
     render();
-    requestAnimationFrame(() => { root.classList.add('open'); input.focus(); });
+    requestAnimationFrame(() => { root.classList.add('open'); input.focus({ preventScroll: true }); });
   }
   function close() {
     if (root.hidden) return;
     root.classList.remove('open');
     root.hidden = true;
     fp?.removeAttribute('inert');
+    unlockPageScroll();
     if (lastFocus && document.contains(lastFocus)) lastFocus.focus({ preventScroll: true });
   }
 
