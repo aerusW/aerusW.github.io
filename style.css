@@ -1258,6 +1258,15 @@ em[data-text].is-glitching::after {
     gap: 0.5rem;
     width: 100%;
   }
+  /* Closing: links and actions drop out fast, then the panels accelerate
+     away (ease-in, no slow tail), and the closed menu never eats taps. */
+  #mobile-menu { transition: visibility 0s linear 0.42s; }
+  #mobile-menu.open { transition-delay: 0s; }
+  #mobile-menu:not(.open) { pointer-events: none; }
+  #mobile-menu:not(.open) .mm-link .up { transition: transform 0.16s cubic-bezier(0.55, 0, 1, 0.45); }
+  #mobile-menu:not(.open) .mm-panel { transition: transform 0.3s cubic-bezier(0.7, 0, 0.84, 0) 0.1s; }
+  .mm-actions { opacity: 0; transition: opacity 0.12s; }
+  #mobile-menu.open .mm-actions { opacity: 1; transition: opacity 0.35s 0.4s; }
   .mm-act {
     display: inline-flex;
     align-items: center;
