@@ -1170,6 +1170,156 @@ em[data-text].is-glitching::after {
 @media (hover: none), (pointer: coarse) { .cp-input { cursor: auto; } }
 
 /* ================================================
+   TOUCH LAYOUT (<= 900px) — phones and tablets
+   ================================================
+   Everything here is scoped to narrow screens or touch input; the
+   desktop layout above is untouched. */
+#m-bar, .email-copy { display: none; }
+
+@media (max-width: 900px) {
+  :root { --bar-h: 60px; }
+  body { padding-bottom: calc(var(--bar-h) + env(safe-area-inset-bottom)); }
+
+  /* Normal document flow, no snapping at any phone/tablet width */
+  html { scroll-snap-type: none; }
+  .s { scroll-snap-align: none; min-height: 0; padding: 0; }
+  .s-inner { padding: 3.25rem var(--pad-x) 2.75rem; }
+  .run-head { margin-bottom: 1.25rem; }
+
+  /* Content is simply there as you scroll; only the hero animates */
+  .s:not(#home) .up,
+  .project-row,
+  .el-block { transform: none !important; opacity: 1 !important; }
+
+  /* Hero: fills the first screen, name anchored low, in thumb reach */
+  #home { min-height: calc(100svh - var(--bar-h) - env(safe-area-inset-bottom)); align-items: flex-end; }
+  #home .s-inner { padding-top: 5rem; padding-bottom: 2rem; }
+  .hero-actions em { flex-direction: column; align-items: stretch; gap: 0; }
+  .hero-actions .btn-link {
+    justify-content: space-between;
+    min-height: 52px;
+    padding: 0;
+    border-bottom: 1px solid var(--rule);
+  }
+  .hero-actions .btn-link:first-child { border-top: 1px solid var(--rule); }
+  .btn-ghost { color: var(--text-2); }
+
+  /* Header: just the mark, with a real tap target; the command line
+     button is a keyboard thing, so it's hidden here */
+  #top-nav { padding: 0.75rem var(--pad-x); }
+  .nav-logo { display: inline-flex; align-items: center; min-height: 44px; padding: 0 0.5rem; margin-left: -0.5rem; }
+  #cp-open { display: none; }
+
+  /* Bottom bar: current section on the left, menu on the right */
+  #m-bar {
+    display: flex;
+    position: fixed;
+    left: 0; right: 0; bottom: 0;
+    z-index: 1040;
+    height: calc(var(--bar-h) + env(safe-area-inset-bottom));
+    padding-bottom: env(safe-area-inset-bottom);
+    background: rgba(12, 11, 10, 0.94);
+    -webkit-backdrop-filter: blur(8px);
+    backdrop-filter: blur(8px);
+    border-top: 1px solid var(--rule);
+  }
+  .mb-sec {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    gap: 0.85rem;
+    padding: 0 calc(var(--pad-x) + 56px) 0 var(--pad-x);
+    text-align: left;
+    color: var(--text);
+    font-family: var(--font);
+    font-size: var(--step-0);
+  }
+  .mb-num { font-family: var(--mono); font-size: var(--step--2); letter-spacing: 0.12em; color: var(--muted); }
+  #menu-toggle {
+    top: auto;
+    bottom: calc(8px + env(safe-area-inset-bottom));
+    right: calc(var(--pad-x) - 10px);
+  }
+  body.nav-hidden #menu-toggle { transform: none; }
+  /* progress runs along the top edge of the bar */
+  #scroll-progress { top: auto; bottom: calc(var(--bar-h) + env(safe-area-inset-bottom)); height: 1px; }
+
+  /* Menu: links from the top, quick actions above the bar */
+  .mm-nav {
+    justify-content: flex-start;
+    padding: calc(4.5rem + env(safe-area-inset-top)) var(--pad-x) calc(var(--bar-h) + 1.25rem + env(safe-area-inset-bottom));
+    gap: 0.35rem;
+  }
+  .mm-link { min-height: 56px; align-items: center; }
+  .mm-actions {
+    margin-top: auto;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    width: 100%;
+  }
+  .mm-act {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 0 1rem;
+    border: 1px solid var(--rule-strong);
+    font-family: var(--mono);
+    font-size: var(--step--2);
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--text);
+  }
+
+  /* Projects: generous rows, no duplicated language tag */
+  .project-row { padding: 1.1rem 0; }
+  .pr-lang.dup { display: none; }
+
+  /* Contact: the address on one line, plus a copy button */
+  .contact-email-wrap em { display: flex; flex-direction: column; align-items: flex-start; gap: 0.9rem; }
+  .contact-email { font-size: clamp(1rem, 5.2vw, 1.75rem); white-space: nowrap; overflow-wrap: normal; min-height: 44px; align-items: center; }
+  .email-copy {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 0 1rem;
+    border: 1px solid var(--rule-strong);
+    font-family: var(--mono);
+    font-size: var(--step--2);
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--text);
+  }
+  .social-row em { flex-direction: column; align-items: stretch; gap: 0; }
+  .social-divider { display: none; }
+  .social-link {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    min-height: 52px;
+    border-bottom: 1px solid var(--rule);
+    color: var(--text-2);
+  }
+  .social-link:first-of-type { border-top: 1px solid var(--rule); }
+  .social-link::after { content: '↗'; }
+  .site-footer { flex-direction: column; gap: 0.25rem; margin-top: 2.5rem; }
+  .to-top { display: inline-flex; align-items: center; min-height: 44px; align-self: flex-start; }
+}
+
+/* Touch input: no sticky hover effects, a quiet pressed state instead */
+@media (hover: none) {
+  a, button { -webkit-tap-highlight-color: transparent; }
+  .project-row:hover { padding-left: 0; }
+  .project-row:hover::before { transform: scaleX(0); }
+  .project-row:active,
+  .social-link:active,
+  .btn-link:active,
+  .mm-act:active,
+  .email-copy:active,
+  .mb-sec:active { background: rgba(236, 230, 220, 0.05); }
+}
+
+/* ================================================
    REDUCED MOTION — instant state change, not slower motion
    ================================================ */
 @media (prefers-reduced-motion: reduce) {
