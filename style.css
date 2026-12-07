@@ -652,23 +652,6 @@ body.cursor-on *::after { cursor: none !important; }
 .btn-ghost { color: var(--muted); border-color: var(--rule); }
 .btn-ghost:hover { color: var(--text); }
 
-/* Background section numbers: outlined display numerals, structural
-   rather than competing with the headings. */
-.hero-bg-number {
-  position: absolute;
-  right: var(--pad-x);
-  bottom: 1rem;
-  font-family: var(--display);
-  font-size: clamp(9rem, 24vw, 22rem);
-  font-weight: 400;
-  line-height: 0.8;
-  color: transparent;
-  -webkit-text-stroke: 1px rgba(236, 230, 220, 0.07);
-  user-select: none;
-  pointer-events: none;
-  white-space: nowrap;
-  z-index: -1;
-}
 /* Positioned against #home itself (its .s-inner is static), centred at the
    bottom, with room reserved below the hero so it never overlaps the copy. */
 #home .s-inner { position: static; padding-bottom: 8rem; }
@@ -1030,7 +1013,7 @@ em[data-text].is-glitching::after {
   .elsewhere-grid { grid-template-columns: 1fr; }
   .el-block { border-left: 0; padding: 1.75rem 0 1.25rem; border-top: 1px solid var(--rule); }
   .el-block:first-child { border-top: 0; }
-  .hero-bg-number, .scroll-indicator { display: none; }
+  .scroll-indicator { display: none; }
   #home .s-inner { padding-bottom: 4rem; }
 
   /* Real nav replacement: side dots -> top progress rule, links ->
@@ -1062,10 +1045,13 @@ em[data-text].is-glitching::after {
 
 /* Mandatory snapping can trap content taller than the viewport on short
    laptop screens. Fall back to proximity there. */
-@media (max-height: 760px) and (min-width: 769px) {
+@media (max-height: 800px) and (min-width: 769px) {
   html { scroll-snap-type: y proximity; }
   /* the side dots already say where you are; the counter would sit on content */
   #section-counter { display: none; }
+  .s-inner { padding-top: 5.25rem; padding-bottom: 2rem; }
+  #home .s-inner { padding-bottom: 6rem; }
+  .run-head { margin-bottom: 1.25rem; }
 }
 
 /* ================================================
