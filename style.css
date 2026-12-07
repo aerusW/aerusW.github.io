@@ -49,6 +49,10 @@ button { background: none; border: none; cursor: none; }
   opacity: 1 !important;
   visibility: visible !important;
 }
+/* …but not inside the closed mobile menu: the rule above would otherwise
+   override the visibility:hidden it inherits and paint the six links over
+   every section. */
+.no-gsap #mobile-menu:not(.open) .up { visibility: hidden !important; }
 /* The loader is pure CSS/JS now (no GSAP dependency), so it still runs
    normally here. Only the curtain (GSAP-driven) needs hiding. */
 .no-gsap #page-transition { display: none !important; }
