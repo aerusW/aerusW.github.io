@@ -7,7 +7,9 @@
   <meta name="description" content="Francesco Serangeli. Italian-Czech, based in Brussels. Software, politics, and cooking.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500&family=Space+Grotesk:wght@300;400;500&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+  <!-- Fonts load without blocking first paint; text shows in the fallback until they arrive -->
+  <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500&family=Space+Grotesk:wght@300;400;500&family=Space+Mono:wght@400;700&display=swap" onload="this.onload=null;this.rel='stylesheet'">
+  <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500&family=Space+Grotesk:wght@300;400;500&family=Space+Mono:wght@400;700&display=swap"></noscript>
   <script defer src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
   <link rel="stylesheet" href="style.css">
   <link rel="icon" type="image/png" href="Img/FS5-avatar.png">
@@ -17,7 +19,7 @@
   <!-- FS LOADER -->
   <div id="fs-loader" role="status" aria-live="polite">
     <span class="sr-only">Loading</span>
-    <h1 class="loader-name" aria-hidden="true"><span class="lc-f">F</span><span class="lc-s">S</span></h1>
+    <h1 class="loader-name play" aria-hidden="true"><span class="lc-f">F</span><span class="lc-s">S</span></h1>
   </div>
 
   <!-- PAGE TRANSITION -->

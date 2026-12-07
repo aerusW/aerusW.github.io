@@ -2,6 +2,16 @@
    aerusW Portfolio — Francesco Serangeli
    ================================================ */
 
+/* The loader mark is the LCP element: Space Mono Bold subset to just "F" and
+   "S" (OFL), inlined so it paints in its final glyphs with no font request. */
+@font-face {
+  font-family: 'FS Loader';
+  font-weight: 700;
+  font-display: block;
+  src: url(data:font/woff2;base64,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) format('woff2');
+  unicode-range: U+46, U+53;
+}
+
 :root {
   /* Colour — warm off-black, cream. Ratios measured against --bg. */
   --bg:          #0c0b0a;
@@ -130,7 +140,7 @@ body::before {
 
 .loader-name {
   display: flex;
-  font-family: var(--mono);
+  font-family: 'FS Loader', var(--mono);
   font-weight: 700;
   font-size: clamp(4rem, 12vw, 9rem);
   letter-spacing: -0.01em;
@@ -143,14 +153,14 @@ body::before {
 }
 
 @keyframes fsSnapLeft {
-  0%   { transform: translateX(-46vw) skewX(-10deg); opacity: 0; }
+  0%   { transform: translateX(-46vw) skewX(-10deg); opacity: 1; }
   55%  { transform: translateX(8px) skewX(3deg);      opacity: 1; }
   72%  { transform: translateX(-4px) skewX(-1.5deg); }
   88%  { transform: translateX(2px) skewX(0.5deg); }
   100% { transform: translateX(0) skewX(0deg);        opacity: 1; }
 }
 @keyframes fsSnapRight {
-  0%   { transform: translateX(46vw) skewX(10deg);  opacity: 0; }
+  0%   { transform: translateX(46vw) skewX(10deg);  opacity: 1; }
   55%  { transform: translateX(-8px) skewX(-3deg);   opacity: 1; }
   72%  { transform: translateX(4px) skewX(1.5deg); }
   88%  { transform: translateX(-2px) skewX(-0.5deg); }

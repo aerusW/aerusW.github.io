@@ -147,11 +147,13 @@ function buildLoaderAssets(projectsPromise) {
 // wants it to run every time regardless of that setting.
 function playLogoReveal() {
   return new Promise(resolve => {
+    // 'play' is already in the markup so the snap starts at first paint
+    // (it's the LCP element); time the landing flash from page start.
     loaderName.classList.add('play');
     setTimeout(() => {
       loaderName.classList.add('flash');
       setTimeout(() => { loaderName.classList.remove('flash'); resolve(); }, 110);
-    }, 620);
+    }, Math.max(0, 620 - performance.now()));
   });
 }
 
