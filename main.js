@@ -9,6 +9,11 @@
 // (see .no-gsap rules in style.css) instead of a blank page.
 if (!window.gsap) document.documentElement.classList.add('no-gsap');
 
+// ── Footer year ────────────────────────────────────
+// The static 2026 in the markup stays as the no-JS fallback.
+const footerYear = document.getElementById('footer-year');
+if (footerYear) footerYear.textContent = new Date().getFullYear();
+
 // ── State ──────────────────────────────────────────
 let current   = 0;
 let loaded    = false;
