@@ -46,7 +46,7 @@ const glitchLn  = document.getElementById('glitch-line');
 // mousemove, which forced layout twice per frame. Mouse position is
 // cached on mousemove; the frame just reads the cache and writes once.
 let mx = 0, my = 0, rx = 0, ry = 0;
-let magnetTarget = null; // {cx, cy} of the nearest snap target, or null
+let magnetTarget = null; // {el, cx, cy} of the nearest snap target, or null
 
 const MAGNET_SEL   = 'a, button, .dot';
 const MAGNET_RADIUS = 60;
@@ -60,6 +60,8 @@ refreshMagnetEls();
 function findMagnetTarget(x, y) {
   let best = null, bestDist = MAGNET_RADIUS;
   for (const el of magnetEls) {
+    // nothing behind an open dialog/menu (inert) or inside the palette
+    if (el.closest('[inert], #cp, #mobile-menu:not(.open)')) continue;
     const r = el.getBoundingClientRect();
     if (!r.width && !r.height) continue;
     const dx = Math.max(r.left - x, 0, x - r.right);
@@ -67,7 +69,7 @@ function findMagnetTarget(x, y) {
     const dist = Math.hypot(dx, dy);
     if (dist < bestDist) {
       bestDist = dist;
-      best = { cx: r.left + r.width / 2, cy: r.top + r.height / 2 };
+      best = { el, cx: r.left + r.width / 2, cy: r.top + r.height / 2 };
     }
   }
   return best;
@@ -80,7 +82,29 @@ document.addEventListener('mousemove', e => {
   if (!cursorSeen) { cursorSeen = true; rx = mx; ry = my; }
   document.body.classList.add('cursor-on');
   magnetTarget = findMagnetTarget(mx, my);
+  document.body.classList.toggle('is-magnet', !!magnetTarget);
 });
+// Content moves under a still mouse when the page scrolls
+window.addEventListener('scroll', () => {
+  if (!cursorSeen) return;
+  magnetTarget = findMagnetTarget(mx, my);
+  document.body.classList.toggle('is-magnet', !!magnetTarget);
+}, { passive: true });
+
+// If the ring has snapped onto something, a click there activates it, even
+// when the pointer itself is a few pixels off the target: what the ring
+// shows is what gets clicked. Mouse clicks only (keyboard clicks have
+// detail 0), and a real target under the pointer always wins.
+document.addEventListener('click', e => {
+  if (!magnetTarget || e.detail === 0 || e.button !== 0) return;
+  if (!document.body.classList.contains('cursor-on')) return;
+  const el = magnetTarget.el;
+  if (!document.contains(el) || el.contains(e.target)) return;
+  if (e.target.closest('a, button, input, textarea, select, label, #cp, #mobile-menu')) return;
+  e.preventDefault();
+  e.stopPropagation();
+  el.click();
+}, true);
 // Hide it while the mouse is outside the window, rather than leaving it
 // parked at the edge it exited from.
 document.documentElement.addEventListener('mouseleave', () => document.body.classList.remove('cursor-on'));
