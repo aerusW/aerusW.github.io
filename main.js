@@ -234,18 +234,28 @@ function onLoaderDone() {
 function onSectionIntersect(entries) {
   entries.forEach(entry => {
     if (!entry.isIntersecting) return;
-    const idx = sections.indexOf(entry.target);
-    current = idx;
-    updateNav(idx);
-    history.replaceState(null, '', '#' + entry.target.id);
-
     if (!entry.target.dataset.animated) {
       entry.target.dataset.animated = '1';
       animateIn(entry.target);
     }
   });
+  updateCurrentSection();
 }
-const sectionObserver = new IntersectionObserver(onSectionIntersect, { threshold: 0.55 });
+const sectionObserver = new IntersectionObserver(onSectionIntersect, { threshold: 0 });
+
+function updateCurrentSection() {
+  const center = window.innerHeight / 2;
+  const section = sections.find(s => {
+    const rect = s.getBoundingClientRect();
+    return rect.top <= center && rect.bottom > center;
+  });
+  if (!section) return;
+  const idx = sections.indexOf(section);
+  if (idx === current) return;
+  current = idx;
+  updateNav(idx);
+  history.replaceState(null, '', '#' + section.id);
+}
 
 function prefersReducedMotion() {
   return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -678,6 +688,7 @@ function onScroll() {
   requestAnimationFrame(() => {
     updateScrollProgress();
     updateNavVisibility();
+    updateCurrentSection();
     scrollTicking = false;
   });
 }

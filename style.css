@@ -1005,6 +1005,11 @@ em[data-text].is-glitching::after {
    ================================================ */
 @media (max-width: 900px) {
   :root { --pad-x: 2rem; }
+  /* The mobile menu serves tablets too; let its taller sections scroll
+     naturally instead of trapping them in mandatory full-screen snaps. */
+  html { scroll-snap-type: none; }
+  .s { scroll-snap-align: none; min-height: 0; padding: 1rem 0; }
+  #home { min-height: 100svh; }
   #top-nav { padding: 1.5rem var(--pad-x); }
   .s-inner { padding-top: 5.5rem; }
   /* One column: everything spans the full measure */
@@ -1043,16 +1048,11 @@ em[data-text].is-glitching::after {
   body.nav-hidden #menu-toggle { transform: translateY(-150%); }
 }
 
-@media (max-width: 768px) {
-  /* No full-screen snapping on phones: normal document flow. */
-  html { scroll-snap-type: none; }
-  .s { scroll-snap-align: none; min-height: 0; padding: 1rem 0; }
-  #home { min-height: 100svh; }
-}
-
 @media (max-width: 600px) {
   :root { --pad-x: 1.25rem; }
-  .hero-actions em { flex-direction: column; align-items: flex-start; gap: 1.25rem; }
+  .hero-actions em { flex-wrap: wrap; gap: 1.5rem; }
+  .pr-desc { font-size: 0.9375rem; }
+  .stat-val { overflow-wrap: anywhere; }
 }
 
 /* Mandatory snapping can trap content taller than the viewport on short
