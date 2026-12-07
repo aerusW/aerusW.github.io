@@ -998,7 +998,7 @@ em[data-text].is-glitching::after {
 /* ================================================
    RESPONSIVE
    ================================================ */
-@media (max-width: 900px) {
+@media (max-width: 900px), (hover: none) and (pointer: coarse) {
   :root { --pad-x: 2rem; }
   #top-nav { padding: 1.5rem var(--pad-x); }
   .s-inner { padding-top: 5.5rem; }
@@ -1161,7 +1161,7 @@ html.no-grain body::before { display: none; }
   transition: opacity 0.3s, transform 0.4s var(--ease);
 }
 #cp-toast.show { opacity: 1; transform: translate(-50%, 0); }
-@media (max-width: 900px) {
+@media (max-width: 900px), (hover: none) and (pointer: coarse) {
   /* Sits left of the hamburger; the header is position:fixed with it */
   #cp-open { position: fixed; top: 0.5rem; right: 3.5rem; height: 44px; margin: 0; border: 0; z-index: 1100; }
   body.nav-hidden #cp-open { transform: translateY(-150%); }
@@ -1177,7 +1177,7 @@ html.no-grain body::before { display: none; }
    desktop layout above is untouched. */
 #m-bar, .email-copy { display: none; }
 
-@media (max-width: 900px) {
+@media (max-width: 900px), (hover: none) and (pointer: coarse) {
   :root { --bar-h: 60px; }
   body { padding-bottom: calc(var(--bar-h) + env(safe-area-inset-bottom)); }
 
@@ -1277,6 +1277,7 @@ html.no-grain body::before { display: none; }
     color: var(--text);
   }
 
+  .stat-val a { display: inline-flex; align-items: center; min-height: 44px; }
   /* Projects: generous rows, no duplicated language tag */
   .project-row { padding: 1.1rem 0; }
   .pr-lang.dup { display: none; }
@@ -1310,6 +1311,29 @@ html.no-grain body::before { display: none; }
   .social-link::after { content: '↗'; }
   .site-footer { flex-direction: column; gap: 0.25rem; margin-top: 2.5rem; }
   .to-top { display: inline-flex; align-items: center; min-height: 44px; align-self: flex-start; }
+}
+
+/* Phones in landscape: little height, so a slimmer bar and a two-column
+   menu that fits without scrolling */
+@media (hover: none) and (pointer: coarse) and (max-height: 500px) {
+  :root { --bar-h: 48px; }
+  #home .s-inner { padding-top: 3.5rem; }
+  .mm-nav {
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-content: flex-start;
+    padding-top: calc(3.25rem + env(safe-area-inset-top));
+    padding-left: max(var(--pad-x), env(safe-area-inset-left));
+    padding-right: max(var(--pad-x), env(safe-area-inset-right));
+    column-gap: 0;
+  }
+  .mm-link { width: 50%; min-height: 48px; font-size: clamp(1.5rem, 4.5vw, 2rem); }
+  .mm-actions { margin-top: auto; }
+}
+/* Notch/rounded corners in landscape */
+@media (max-width: 900px), (hover: none) and (pointer: coarse) {
+  .s-inner, #top-nav { padding-left: max(var(--pad-x), env(safe-area-inset-left)); padding-right: max(var(--pad-x), env(safe-area-inset-right)); }
+  .mb-sec { padding-left: max(var(--pad-x), env(safe-area-inset-left)); }
 }
 
 /* Touch input: no sticky hover effects, a quiet pressed state instead */
