@@ -11,7 +11,7 @@
   const isMac = /Mac|iPhone|iPad/.test(navigator.platform);
 
   // ── Commands ───────────────────────────────────────
-  const SECTIONS = ['Home', 'About', 'Projects', 'Elsewhere', 'Gallery', 'Contact'];
+  const SECTIONS = ['Home', 'About', 'Projects', 'Elsewhere', 'Contact'];
   const go = i => () => (typeof jumpTo === 'function'
     ? jumpTo(i, { push: true })
     : document.getElementById(SECTIONS[i].toLowerCase())?.scrollIntoView());

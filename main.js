@@ -8,8 +8,6 @@
 // If the CDN is blocked or slow, fall back to CSS-only final state
 // (see .no-gsap rules in style.css) instead of a blank page.
 if (!window.gsap) document.documentElement.classList.add('no-gsap');
-// CSS-only reveals (the gallery wipe) key off this, so no-JS shows everything.
-document.documentElement.classList.add('has-js');
 
 // ── Footer year ────────────────────────────────────
 // The static 2026 in the markup stays as the no-JS fallback.
@@ -20,7 +18,7 @@ if (footerYear) footerYear.textContent = new Date().getFullYear();
 let current   = 0;
 let loaded    = false;
 let ghFetched = false;
-const TOTAL   = 6;
+const TOTAL   = 5;
 
 // ── DOM ────────────────────────────────────────────
 const sections   = [...document.querySelectorAll('.s')];
@@ -120,8 +118,8 @@ document.addEventListener('pointerout', e => {
 });
 
 // ── FS Loader ──────────────────────────────────────
-// A genuine preloader: it waits on real asset resolution (fonts, gallery
-// image decode, a GitHub prefetch) capped by a 4000ms ceiling, with an
+// A genuine preloader: it waits on real asset resolution (fonts and a
+// GitHub prefetch) capped by a 4000ms ceiling, with an
 // 1100ms floor so it never flashes.
 //
 // Deliberately has zero GSAP involvement — every visual here is a plain
@@ -140,9 +138,6 @@ function wait(ms) {
 
 function buildLoaderAssets(projectsPromise) {
   const assets = [document.fonts.ready];
-  document.querySelectorAll('.gal-item img').forEach(img => {
-    assets.push(img.decode ? img.decode().catch(() => {}) : Promise.resolve());
-  });
   assets.push(projectsPromise);
   return assets;
 }
@@ -211,7 +206,7 @@ function onLoaderDone() {
 // ── Section tracking (native scroll) ───────────────
 // Single observer drives three things as sections cross the viewport:
 // the current index (for nav/dots/counter + hash sync), the one-time
-// entrance animation (which also starts the CSS gallery wipe via data-animated).
+// entrance animation.
 function onSectionIntersect(entries) {
   entries.forEach(entry => {
     if (!entry.isIntersecting) return;

@@ -71,9 +71,6 @@ button { background: none; border: none; cursor: none; }
   outline-offset: 3px;
 }
 
-/* No JS at all: no wipe either */
-html:not(.has-js) .gal-media { clip-path: none; }
-
 /* ---- GSAP-failure fallback: show final state instantly ---- */
 .no-gsap .up,
 .no-gsap .eyebrow,
@@ -943,69 +940,6 @@ em[data-text].is-glitching::after {
 .el-text { max-width: 34ch; }
 
 /* ================================================
-   GALLERY — an editorial spread
-   ================================================ */
-#gallery .section-heading { margin-bottom: 1.5rem; }
-#gallery .s-inner { padding-bottom: 2rem; }
-#gallery .run-head { margin-bottom: 1.5rem; }
-.spread {
-  --spread-h: max(22rem, calc(100svh - 22rem));
-  grid-column: 1 / -1;
-  display: grid;
-  grid-template-columns: repeat(12, minmax(0, 1fr));
-  column-gap: var(--gutter);
-  row-gap: 1.25rem;
-  counter-reset: fig;
-}
-.gal-item { margin: 0; counter-increment: fig; min-width: 0; }
-.gal-media {
-  position: relative;
-  overflow: hidden;
-  background: #171513;
-  height: calc((var(--spread-h) - 1.25rem) / 2 - 2rem);
-}
-.gal-item img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  display: block;
-}
-.gal-item:nth-child(1) { grid-column: 1 / 6; grid-row: 1 / 3; }
-.gal-item:nth-child(1) .gal-media { height: calc(var(--spread-h) - 2rem); }
-.gal-item:nth-child(2) { grid-column: 6 / -1; }
-.gal-item:nth-child(3) { grid-column: 6 / 9; }
-.gal-item:nth-child(4) { grid-column: 9 / 11; }
-.gal-item:nth-child(5) { grid-column: 11 / -1; }
-
-.gal-item figcaption {
-  padding-top: 0.6rem;
-  font-family: var(--mono);
-  font-size: var(--step--2);
-  letter-spacing: 0.06em;
-  color: var(--muted);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-.gal-item figcaption::before {
-  content: 'Fig. ' counter(fig, decimal-leading-zero) ' — ';
-  color: var(--text-2);
-}
-
-/* Clip-path wipe on enter. Only when JS is running (it sets data-animated
-   via the section observer), so no-JS still shows every image; the
-   reduced-motion block below turns it into an instant state. */
-.has-js .gal-media {
-  clip-path: inset(0 0 100% 0);
-  transition: clip-path 1.6s var(--ease);
-}
-.has-js #gallery[data-animated] .gal-media { clip-path: inset(0 0 0 0); }
-.has-js #gallery .gal-item:nth-child(2) .gal-media { transition-delay: 0.15s; }
-.has-js #gallery .gal-item:nth-child(3) .gal-media { transition-delay: 0.3s; }
-.has-js #gallery .gal-item:nth-child(4) .gal-media { transition-delay: 0.42s; }
-.has-js #gallery .gal-item:nth-child(5) .gal-media { transition-delay: 0.54s; }
-
-/* ================================================
    CONTACT — the email is the call to action
    ================================================ */
 .contact-heading { grid-column: 1 / 9; margin-bottom: 1.25rem; }
@@ -1117,16 +1051,6 @@ em[data-text].is-glitching::after {
   #top-nav, #menu-toggle { transition: transform 0.35s var(--ease); }
   body.nav-hidden #top-nav { transform: translateY(-100%); }
   body.nav-hidden #menu-toggle { transform: translateY(-150%); }
-
-  /* Spread -> two columns, lead image across both, captions below */
-  .spread { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 1.75rem; }
-  .gal-item:nth-child(n) { grid-column: auto; grid-row: auto; }
-  .gal-item:nth-child(1) { grid-column: 1 / -1; }
-  .gal-media, .gal-item:nth-child(n) .gal-media { height: auto; aspect-ratio: 4 / 5; }
-  .gal-item:nth-child(1) .gal-media,
-  .gal-item:nth-child(2) .gal-media { aspect-ratio: 4 / 3; }
-  .gal-item:nth-child(2) { grid-column: 1 / -1; }
-  .gal-item figcaption { white-space: normal; }
 }
 
 @media (max-width: 768px) {
@@ -1139,9 +1063,6 @@ em[data-text].is-glitching::after {
 @media (max-width: 600px) {
   :root { --pad-x: 1.25rem; }
   .hero-actions em { flex-direction: column; align-items: flex-start; gap: 1.25rem; }
-  .spread { grid-template-columns: 1fr; }
-  .gal-media, .gal-item:nth-child(n) .gal-media { aspect-ratio: 4 / 3; }
-  .gal-item:nth-child(1) .gal-media { aspect-ratio: 4 / 5; }
 }
 
 /* Mandatory snapping can trap content taller than the viewport on short
@@ -1267,7 +1188,6 @@ em[data-text].is-glitching::after {
     transform: none !important;
     opacity: 1 !important;
   }
-  .gal-media { clip-path: none !important; }
   #page-transition { transition: none !important; }
 
   /* Deliberate exception: the loader's F/S mark is the site's identity
