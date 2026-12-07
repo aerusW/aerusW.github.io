@@ -659,6 +659,7 @@ body.cursor-on *::after { cursor: none !important; }
   font-weight: 700;
   line-height: 0.95;
   letter-spacing: -0.04em;
+  text-transform: uppercase;
   margin-bottom: clamp(2rem, 5vh, 3.5rem);
 }
 /* Second line set in from the margin — asymmetric, like a masthead */
