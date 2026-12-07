@@ -1071,6 +1071,9 @@ em[data-text].is-glitching::after {
    COMMAND PALETTE (palette.js)
    ================================================ */
 #cp-open {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
   font-family: var(--mono);
   font-size: var(--step--2);
   letter-spacing: 0.1em;
@@ -1082,6 +1085,9 @@ em[data-text].is-glitching::after {
   transition: color 0.4s, border-color 0.4s;
 }
 #cp-open:hover { color: var(--text); border-color: var(--text-2); }
+#cp-open .cp-icon { width: 16px; height: 16px; flex-shrink: 0; }
+/* "Toggle film grain" in the command palette */
+html.no-grain body::before { display: none; }
 #cp { position: fixed; inset: 0; z-index: 8000; }
 #cp[hidden] { display: none; }
 .cp-backdrop {

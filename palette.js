@@ -1,5 +1,5 @@
 /* ================================================
-   Command palette — Ctrl/⌘ K or "/" to open
+   Command palette — Ctrl/⌘ Shift Space or "/" to open
    ================================================
    Plain script, loaded after main.js (it calls main.js's global jumpTo).
    Works without GSAP; transitions are CSS and the reduced-motion rule in
@@ -27,6 +27,13 @@
       { group: 'Elsewhere', label: 'Open Instagram', hint: 'instagram.com', run: open('https://www.instagram.com/francesco.serangeli/') },
       { group: 'Page', label: 'Copy link to this section', hint: 'URL', run: copyLink },
       { group: 'Page', label: 'Back to top', hint: 'Home', run: go(0) },
+      { group: 'Page', label: 'View this site\'s source', hint: 'GitHub', run: open('https://github.com/aerusW/aerusW.github.io') },
+      { group: 'Fun', label: 'Glitch the name', hint: 'hero', run: glitchName },
+      { group: 'Fun', label: 'What should I cook tonight?', hint: 'Tuscan', run: cookTonight },
+      { group: 'Fun', label: 'What time is it in Brussels?', hint: 'local time', run: brusselsTime },
+      { group: 'Fun', label: 'Open a random project', hint: 'surprise', run: randomProject },
+      { group: 'Fun', label: 'Cycle the accent colour', hint: 'until reload', run: cycleAccent },
+      { group: 'Fun', label: 'Toggle film grain', hint: 'texture', run: toggleGrain },
     ];
   }
   // Projects come from the rendered allowlist, so the palette never lists
@@ -50,6 +57,46 @@
       const ok = document.execCommand('copy'); t.remove(); return ok;
     }
   }
+  // ── Fun ────────────────────────────────────────────
+  function glitchName() {
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) { toast('Glitch is off: reduced motion is on'); return; }
+    go(0)();
+    setTimeout(() => {
+      if (typeof runGlitchBurst === 'function') runGlitchBurst();
+      if (typeof runScanLine === 'function') runScanLine();
+    }, 900);
+  }
+  const DISHES = ['Ribollita', 'Pappa al pomodoro', 'Pici cacio e pepe', 'Panzanella', 'Risotto al radicchio',
+    'Peposo', 'Cecina', 'Pasta e fagioli', 'Tagliatelle al ragù', 'Fagioli all\'uccelletto'];
+  let lastDish = -1;
+  function cookTonight() {
+    let i; do { i = Math.floor(Math.random() * DISHES.length); } while (i === lastDish);
+    lastDish = i;
+    toast('Tonight: ' + DISHES[i]);
+  }
+  function brusselsTime() {
+    const t = new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Brussels', hour: '2-digit', minute: '2-digit' }).format(new Date());
+    toast(`It's ${t} in Brussels`);
+  }
+  function randomProject() {
+    const rows = [...document.querySelectorAll('.project-row')];
+    if (!rows.length) { toast('Projects are still loading'); return; }
+    const row = rows[Math.floor(Math.random() * rows.length)];
+    toast('Opening ' + (row.querySelector('.pr-name')?.firstChild?.textContent.trim() || 'a project'));
+    window.open(row.href, '_blank', 'noopener');
+  }
+  const ACCENTS = [['#c8102e', 'Red'], ['#2f7de1', 'Blue'], ['#3fb37f', 'Green'], ['#e0a03c', 'Amber'], ['#9b6bff', 'Violet']];
+  let accent = 0;
+  function cycleAccent() {
+    accent = (accent + 1) % ACCENTS.length;
+    document.documentElement.style.setProperty('--accent', ACCENTS[accent][0]);
+    toast('Accent: ' + ACCENTS[accent][1]);
+  }
+  function toggleGrain() {
+    const off = document.documentElement.classList.toggle('no-grain');
+    toast(off ? 'Film grain off' : 'Film grain on');
+  }
+
   async function copyEmail() { toast(await copyText(EMAIL) ? 'Email copied' : 'Copy failed: ' + EMAIL); }
   async function copyLink() { toast(await copyText(location.href) ? 'Link copied' : 'Copy failed'); }
 
@@ -94,7 +141,7 @@
         <kbd class="cp-esc">esc</kbd>
       </div>
       <ul class="cp-list" id="cp-list" role="listbox" aria-label="Commands"></ul>
-      <div class="cp-foot" aria-hidden="true"><span>↑↓ move</span><span>↵ run</span><span>${isMac ? '⌘' : 'Ctrl'} K toggle</span></div>
+      <div class="cp-foot" aria-hidden="true"><span>↑↓ move</span><span>↵ run</span><span>${isMac ? '⌘' : 'Ctrl'} ⇧ Space toggle</span></div>
     </div>`;
   document.body.appendChild(root);
   const input = root.querySelector('.cp-input');
@@ -197,19 +244,22 @@
     else if (e.key === 'Enter') { e.preventDefault(); runActive(); }
     else if (e.key === 'Escape') { e.preventDefault(); close(); }
     else if (e.key === 'Tab') { e.preventDefault(); input.focus(); } // focus stays in the dialog
-    else if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); close(); }
+    else if (isShortcut(e)) { e.preventDefault(); close(); }
   });
 
+  // Ctrl/⌘ + Shift + Space: Ctrl K is Firefox's search bar and Ctrl Shift P
+  // its private window; this combo isn't a browser shortcut.
+  function isShortcut(e) { return (e.metaKey || e.ctrlKey) && e.shiftKey && !e.altKey && e.code === 'Space'; }
   window.addEventListener('keydown', e => {
     const typing = /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName) || e.target.isContentEditable;
-    if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); openPalette(); }
+    if (isShortcut(e)) { e.preventDefault(); openPalette(); }
     else if (e.key === '/' && !typing && !e.metaKey && !e.ctrlKey && !e.altKey) { e.preventDefault(); openPalette(); }
   });
 
   // Visible trigger in the nav, for anyone who doesn't know the shortcut
   const btn = document.getElementById('cp-open');
   if (btn) {
-    btn.querySelector('.cp-key').textContent = isMac ? '⌘K' : 'Ctrl K';
+    btn.querySelector('.cp-key').textContent = isMac ? '⌘ ⇧ Space' : 'Ctrl ⇧ Space';
     btn.addEventListener('click', openPalette);
   }
 })();
