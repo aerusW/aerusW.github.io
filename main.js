@@ -75,10 +75,18 @@ function findMagnetTarget(x, y) {
   return best;
 }
 
+let cursorSeen = false;
 document.addEventListener('mousemove', e => {
   mx = e.clientX; my = e.clientY;
+  // First move: start the ring on the pointer instead of easing in from 0,0
+  if (!cursorSeen) { cursorSeen = true; rx = mx; ry = my; }
+  document.body.classList.add('cursor-on');
   magnetTarget = findMagnetTarget(mx, my);
 });
+// Hide it while the mouse is outside the window, rather than leaving it
+// parked at the edge it exited from.
+document.documentElement.addEventListener('mouseleave', () => document.body.classList.remove('cursor-on'));
+document.documentElement.addEventListener('mouseenter', () => { if (cursorSeen) document.body.classList.add('cursor-on'); });
 
 (function trackCursor() {
   cDot.style.transform = `translate3d(${mx}px, ${my}px, 0) translate(-50%, -50%)`;

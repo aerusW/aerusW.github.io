@@ -242,11 +242,28 @@ body.is-hovering .cursor-ring {
 }
 body.is-hovering .cursor-dot { background: var(--accent); }
 
+/* Hidden until the first mousemove (so it never sits at 0,0) and while
+   the mouse is outside the window; main.js toggles .cursor-on. */
+#cursor { opacity: 0; transition: opacity 0.3s; }
+body.cursor-on #cursor { opacity: 1; }
+
+/* While the custom cursor is showing, no native cursor anywhere. Browsers
+   switch links and buttons to the hand, which sat on top of the ring's
+   own hover state (#5). Keyed to .cursor-on rather than a media query so
+   the two can never disagree. */
+body.cursor-on,
+body.cursor-on *,
+body.cursor-on *::before,
+body.cursor-on *::after { cursor: none !important; }
+
 /* No hardware pointer (touch) — restore native cursor/tap behaviour
    instead of an invisible custom cursor nobody can see move. */
 @media (hover: none), (pointer: coarse) {
   body, button { cursor: auto; }
   #cursor { display: none; }
+  /* custom cursor never shows here, so hand the native one back */
+  body.cursor-on,
+  body.cursor-on * { cursor: revert !important; }
 }
 
 /* ================================================
@@ -400,7 +417,6 @@ body.is-hovering .cursor-dot { background: var(--accent); }
   justify-content: center;
   flex-direction: column;
   gap: 5px;
-  cursor: pointer;
 }
 #menu-toggle span {
   display: block;
@@ -1043,6 +1059,16 @@ em[data-text].is-glitching::after {
   gap: 1rem;
   flex-wrap: wrap;
 }
+.to-top {
+  font-family: var(--mono);
+  font-size: var(--step--2);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--text-2);
+  border-bottom: 1px solid var(--rule-strong);
+  transition: color 0.4s, border-color 0.4s;
+}
+.to-top:hover { color: var(--text); border-color: var(--accent); }
 .site-footer > span {
   font-family: var(--mono);
   font-size: var(--step--2);
