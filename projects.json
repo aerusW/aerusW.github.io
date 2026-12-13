@@ -40,6 +40,16 @@
     "url": "https://github.com/aerusW/YTDownloaderStuff"
   },
   {
+    "title": "MaydaySMP",
+    "blurb": "A hardcore Minecraft server I run, with its own world, builds and plugins.",
+    "tags": [
+      "Server",
+      "Minecraft"
+    ],
+    "url": "https://maydaysmp.net",
+    "status": "https://maydaysmp.net/status.json"
+  },
+  {
     "repo": "Facta",
     "owner": "GitAlexein",
     "title": "Praxisum Facta",

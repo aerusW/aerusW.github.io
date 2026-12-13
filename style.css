@@ -892,6 +892,12 @@ em[data-text].is-glitching::after {
   border-radius: 50%;
   background: var(--lang-color, var(--muted));
 }
+/* Live server state: same label, the dot breathes while the server is up */
+.pr-status.on { --lang-color: #6fae6a; color: var(--text); }
+@media (prefers-reduced-motion: no-preference) {
+  .pr-status.on::before { animation: status-pulse 2.4s ease-in-out infinite; }
+}
+@keyframes status-pulse { 50% { opacity: 0.35; } }
 .pr-arrow {
   color: var(--muted);
   align-self: center;

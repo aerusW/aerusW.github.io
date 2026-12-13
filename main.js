@@ -320,7 +320,8 @@ function updateNav(idx) {
 }
 
 // ── Projects ───────────────────────────────────────
-// projects.json is an explicit allowlist: {repo, owner?, title, blurb, tags, url}.
+// projects.json is an explicit allowlist: {repo?, owner?, title, blurb, tags, url, status?}.
+// A row with a status URL shows a live server state where the language would be.
 // owner defaults to aerusW; rows for someone else's repo get a Contributor mark.
 // Nothing appears here unless it's in that file — the old version pulled
 // whatever the unauthenticated GitHub API happened to return, which meant
@@ -343,6 +344,8 @@ const PROJECTS_CACHE_TTL = 60 * 60 * 1000; // 60 minutes
 const GH_USER = 'aerusW';
 const ownerOf = p => p.owner || GH_USER;
 const repoKey = p => `${ownerOf(p)}/${p.repo}`;
+const STATUS_EVERY = 60 * 1000; // ms between server status checks
+const STATUS_STALE = 180;       // s after which a status no longer counts
 
 function loadProjects() {
   if (ghFetched) return Promise.resolve();
@@ -352,7 +355,8 @@ function loadProjects() {
     .then(r => r.json())
     .then(list => {
       renderProjects(list);
-      return enrichProjects(list);
+      list.filter(p => p.status).forEach(watchStatus);
+      return enrichProjects(list.filter(p => p.repo));
     })
     .catch(() => {}); // the manifest itself is the only thing that actually matters here
 }
@@ -367,7 +371,8 @@ function renderProjects(list) {
     row.target     = '_blank';
     row.rel        = 'noopener';
     row.tabIndex   = 0;
-    row.dataset.repo = repoKey(proj);
+    if (proj.repo) row.dataset.repo = repoKey(proj);
+    if (proj.status) row.dataset.status = proj.status;
 
     const num = document.createElement('span');
     num.className = 'pr-num';
@@ -463,6 +468,30 @@ function applyEnrichment(repo, { language, pushedAt }) {
   // flagged when a tag already says the same thing (hidden in the touch layout)
   if (row.querySelector('.pr-tags')?.textContent.toLowerCase().split(' · ').includes(language.toLowerCase())) span.classList.add('dup');
   slot.replaceChildren(span);
+}
+
+// Live server state: "Online · 3/20". Like the GitHub data it is optional,
+// so if it can't be read the row just shows nothing.
+function watchStatus(proj) {
+  const slot = document.querySelector(`.project-row[data-status="${CSS.escape(proj.status)}"] .pr-lang-slot`);
+  if (!slot) return;
+  const check = () => {
+    if (document.visibilityState !== 'visible') return;
+    fetch(proj.status, { cache: 'no-store' })
+      .then(r => { if (!r.ok) throw new Error(String(r.status)); return r.json(); })
+      .then(s => {
+        if (Date.now() / 1000 - s.updated > STATUS_STALE) throw new Error('stale');
+        const span = document.createElement('span');
+        span.className = 'pr-lang pr-status';
+        span.classList.toggle('on', !!s.online);
+        span.textContent = s.online ? `Online · ${Number(s.players) || 0}/${Number(s.max) || 0}` : 'Offline';
+        slot.replaceChildren(span);
+      })
+      .catch(() => slot.replaceChildren());
+  };
+  check();
+  setInterval(check, STATUS_EVERY);
+  document.addEventListener('visibilitychange', check);
 }
 
 // ── Navigation ─────────────────────────────────────
